@@ -9,20 +9,20 @@ data items, allowing easier integration with threat intelligence platforms.
 
 API bindings are generated via [OpenAPI Generator](https://openapi-generator.tech), with manual extensions for validation and STIX support.
 
-- API version: 1.1.15
+- API version: 1.1.16
   - creds: 1.0.5
   - indicators: 1.0.1
-  - malware: 1.0.2
-  - reports: 1.0.7
-  - sources: 1.0.8
+  - malware: 1.0.3
+  - reports: 1.0.8
+  - sources: 1.0.10
   - actors: 1.0.3
   - watchers: 1.0.3
   - observables: 1.0.3
-  - entities: 1.0.3
+  - entities: 1.0.4
   - girs: 1.0.1
   - marketplaces: 1.0.0
 
-- Package version: 1.3.1
+- Package version: 1.3.2
 - Generator version: 7.27.0
 - Build package: org.openapitools.codegen.languages.PythonClientCodegen
 
@@ -436,13 +436,14 @@ Class | Method | HTTP request | Description
 *ReportsApi* | [**get_reports_vulnerability_id_download_as_pdf**](docs/ReportsApi.md#get_reports_vulnerability_id_download_as_pdf) | **GET** /integrations/intel-report/v1/reports/vulnerability/{id}/download-as-pdf | Get a vulnerability report as PDF
 *ReportsApi* | [**get_reports_vulnerability_stream**](docs/ReportsApi.md#get_reports_vulnerability_stream) | **GET** /integrations/intel-report/v1/reports/vulnerability/stream | Get all vulnerabilities reports (stream)
 *SourcesApi* | [**get_data_leak_sites_file_listings_id**](docs/SourcesApi.md#get_data_leak_sites_file_listings_id) | **GET** /integrations/sources/v1/data-leak-sites/file-listings/{id} | Get a data leak site file listing content
-*SourcesApi* | [**get_data_leak_sites_file_listings_id_details**](docs/SourcesApi.md#get_data_leak_sites_file_listings_id_details) | **GET** /integrations/sources/v1/data-leak-sites/file-listings/{id}/details | Get data leak site file listing details by id
+*SourcesApi* | [**get_data_leak_sites_file_listings_id_details**](docs/SourcesApi.md#get_data_leak_sites_file_listings_id_details) | **GET** /integrations/sources/v1/data-leak-sites/file-listings/{id}/details | Get data leak site file or file listing details by id
 *SourcesApi* | [**get_data_leak_sites_posts_id**](docs/SourcesApi.md#get_data_leak_sites_posts_id) | **GET** /integrations/sources/v1/data-leak-sites/posts/{id} | Get a data leak site post by id
 *SourcesApi* | [**get_data_leak_sites_posts_stream**](docs/SourcesApi.md#get_data_leak_sites_posts_stream) | **GET** /integrations/sources/v1/data-leak-sites/posts/stream | Get data leak sites posts (stream)
 *SourcesApi* | [**get_forums_posts_post_id**](docs/SourcesApi.md#get_forums_posts_post_id) | **GET** /integrations/sources/v1/forums/posts/{post_id} | Get a forum post by id
 *SourcesApi* | [**get_forums_posts_stream**](docs/SourcesApi.md#get_forums_posts_stream) | **GET** /integrations/sources/v1/forums/posts/stream | Get forums posts (stream)
 *SourcesApi* | [**get_forums_private_messages_private_message_id**](docs/SourcesApi.md#get_forums_private_messages_private_message_id) | **GET** /integrations/sources/v1/forums/private-messages/{private_message_id} | Get a private message by id
 *SourcesApi* | [**get_forums_private_messages_stream**](docs/SourcesApi.md#get_forums_private_messages_stream) | **GET** /integrations/sources/v1/forums/private-messages/stream | Get forums private messages (stream)
+*SourcesApi* | [**get_images_image_type_hash**](docs/SourcesApi.md#get_images_image_type_hash) | **GET** /integrations/sources/v1/images/{image_type}/{hash} | Download image by type and hash
 *SourcesApi* | [**get_images_image_type_hash_name**](docs/SourcesApi.md#get_images_image_type_hash_name) | **GET** /integrations/sources/v1/images/{image_type}/{hash}/{name} | Download image by type hash and name
 *SourcesApi* | [**get_messaging_services_messages_message_id**](docs/SourcesApi.md#get_messaging_services_messages_message_id) | **GET** /integrations/sources/v1/messaging-services/messages/{message_id} | Get a chat message by id
 *SourcesApi* | [**get_messaging_services_messages_stream**](docs/SourcesApi.md#get_messaging_services_messages_stream) | **GET** /integrations/sources/v1/messaging-services/messages/stream | Get chat messages (stream)

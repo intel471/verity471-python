@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **attachments** | [**List[ReportAttachment]**](ReportAttachment.md) | List of attachments related to the report | [optional] 
 **body** | **str** | Main content body of the report. This field may be omitted in streaming responses when content exceeds the configured maximum size; fetch full report by ID if needed. | [optional] 
+**body_text** | **str** | Plain text of the report without HTML or images, cut to max_body_chars. Returned only when max_body_chars is set. | [optional] 
 **classification** | [**Classification**](Classification.md) |  | 
 **creation_ts** | **str** | Timestamp when the report was published first time | 
 **derived_entities** | [**List[Entities]**](Entities.md) | List of entities derived from the report | [optional] 

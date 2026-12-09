@@ -6,7 +6,7 @@ Template information
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**attachments** | [**File**](File.md) | Attachments information. | [optional] 
+**attachments** | [**List[File]**](File.md) | Attachments information. | [optional] 
 **body** | **str** | Body of the template. | [optional] 
 **headers** | **str** | Headers of the template. | [optional] 
 **raw_content** | [**File**](File.md) | Raw content information. | [optional] 

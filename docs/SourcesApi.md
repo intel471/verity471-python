@@ -5,13 +5,14 @@ All URIs are relative to *https://api.intel471.cloud*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**get_data_leak_sites_file_listings_id**](SourcesApi.md#get_data_leak_sites_file_listings_id) | **GET** /integrations/sources/v1/data-leak-sites/file-listings/{id} | Get a data leak site file listing content
-[**get_data_leak_sites_file_listings_id_details**](SourcesApi.md#get_data_leak_sites_file_listings_id_details) | **GET** /integrations/sources/v1/data-leak-sites/file-listings/{id}/details | Get data leak site file listing details by id
+[**get_data_leak_sites_file_listings_id_details**](SourcesApi.md#get_data_leak_sites_file_listings_id_details) | **GET** /integrations/sources/v1/data-leak-sites/file-listings/{id}/details | Get data leak site file or file listing details by id
 [**get_data_leak_sites_posts_id**](SourcesApi.md#get_data_leak_sites_posts_id) | **GET** /integrations/sources/v1/data-leak-sites/posts/{id} | Get a data leak site post by id
 [**get_data_leak_sites_posts_stream**](SourcesApi.md#get_data_leak_sites_posts_stream) | **GET** /integrations/sources/v1/data-leak-sites/posts/stream | Get data leak sites posts (stream)
 [**get_forums_posts_post_id**](SourcesApi.md#get_forums_posts_post_id) | **GET** /integrations/sources/v1/forums/posts/{post_id} | Get a forum post by id
 [**get_forums_posts_stream**](SourcesApi.md#get_forums_posts_stream) | **GET** /integrations/sources/v1/forums/posts/stream | Get forums posts (stream)
 [**get_forums_private_messages_private_message_id**](SourcesApi.md#get_forums_private_messages_private_message_id) | **GET** /integrations/sources/v1/forums/private-messages/{private_message_id} | Get a private message by id
 [**get_forums_private_messages_stream**](SourcesApi.md#get_forums_private_messages_stream) | **GET** /integrations/sources/v1/forums/private-messages/stream | Get forums private messages (stream)
+[**get_images_image_type_hash**](SourcesApi.md#get_images_image_type_hash) | **GET** /integrations/sources/v1/images/{image_type}/{hash} | Download image by type and hash
 [**get_images_image_type_hash_name**](SourcesApi.md#get_images_image_type_hash_name) | **GET** /integrations/sources/v1/images/{image_type}/{hash}/{name} | Download image by type hash and name
 [**get_messaging_services_messages_message_id**](SourcesApi.md#get_messaging_services_messages_message_id) | **GET** /integrations/sources/v1/messaging-services/messages/{message_id} | Get a chat message by id
 [**get_messaging_services_messages_stream**](SourcesApi.md#get_messaging_services_messages_stream) | **GET** /integrations/sources/v1/messaging-services/messages/stream | Get chat messages (stream)
@@ -104,9 +105,9 @@ Name | Type | Description  | Notes
 # **get_data_leak_sites_file_listings_id_details**
 > DataLeakSiteFileListingDetailsResponse get_data_leak_sites_file_listings_id_details(id)
 
-Get data leak site file listing details by id
+Get data leak site file or file listing details by id
 
-Returns metadata of a data leak site file listing chunk: its file, post, thread and website, and a link to download the listing content
+Returns metadata of a data leak site file listing chunk (`file-listing--` id) or of a file (`file--` id): its file, post, thread and website, and a link to download the listing content. `chunk_number` is always 0 for a `file--` id
 
 ### Example
 
@@ -139,10 +140,10 @@ configuration = verity471.Configuration(
 with verity471.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = verity471.SourcesApi(api_client)
-    id = 'file-listing--c670864e-b2ae-50d6-9875-56fcbd779c67' # str | 
+    id = 'file-listing--0d653cd4-dbb8-505f-92e8-21f48588beb5-37' # str | 
 
     try:
-        # Get data leak site file listing details by id
+        # Get data leak site file or file listing details by id
         api_response = api_instance.get_data_leak_sites_file_listings_id_details(id)
         print("The response of SourcesApi->get_data_leak_sites_file_listings_id_details:\n")
         pprint(api_response)
@@ -590,7 +591,7 @@ configuration = verity471.Configuration(
 with verity471.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = verity471.SourcesApi(api_client)
-    private_message_id = 'private-message--ff34a99a-08da-5313-a1ea-1ca9639a701d' # str | 
+    private_message_id = 'private-message--e6c40528-d2b8-54c5-9bfa-bb2dbcee42d2' # str | 
 
     try:
         # Get a private message by id
@@ -744,10 +745,97 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **get_images_image_type_hash**
+> bytes get_images_image_type_hash(image_type, hash)
+
+Download image by type and hash
+
+### Example
+
+* Basic Authentication (basicAuth):
+
+```python
+import verity471
+from verity471.models.image_type import ImageType
+from verity471.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.intel471.cloud
+# See configuration.py for a list of all supported configuration parameters.
+configuration = verity471.Configuration(
+    host = "https://api.intel471.cloud"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure HTTP basic authorization: basicAuth
+configuration = verity471.Configuration(
+    username = os.environ["USERNAME"],
+    password = os.environ["PASSWORD"]
+)
+
+# Enter a context with an instance of the API client
+with verity471.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = verity471.SourcesApi(api_client)
+    image_type = verity471.ImageType() # ImageType | 
+    hash = 'd383c5db40027a3d84153c808e6c1c78b3c6c68ff436d5d8c99fb677c32eb6ee' # str | 
+
+    try:
+        # Download image by type and hash
+        api_response = api_instance.get_images_image_type_hash(image_type, hash)
+        print("The response of SourcesApi->get_images_image_type_hash:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling SourcesApi->get_images_image_type_hash: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **image_type** | [**ImageType**](.md)|  | 
+ **hash** | **str**|  | 
+
+### Return type
+
+**bytes**
+
+### Authorization
+
+[basicAuth](../README.md#basicAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/octet-stream, application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** |  |  * Content-Disposition -  <br>  |
+**400** |  |  -  |
+**401** |  |  -  |
+**403** |  |  -  |
+**404** |  |  -  |
+**409** |  |  -  |
+**500** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **get_images_image_type_hash_name**
 > bytes get_images_image_type_hash_name(image_type, hash, name)
 
 Download image by type hash and name
+
+Deprecated: the name is ignored. Use GET /images/{image_type}/{hash}.
 
 ### Example
 

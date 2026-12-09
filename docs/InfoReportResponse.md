@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **assessment** | [**Assessment**](Assessment.md) |  | 
 **attachments** | [**List[ReportAttachment]**](ReportAttachment.md) | List of attachments related to the report | [optional] 
 **body** | **str** | Raw report text. This field may be omitted in streaming and UI responses when content exceeds the configured maximum size; fetch full report by ID if needed. | [optional] 
+**body_text** | **str** | Plain text of the report without HTML or images, cut to max_body_chars. Returned only when max_body_chars is set. | [optional] 
 **body_translated** | **str** | Raw report text translated to english. This field may be omitted when content exceeds the configured maximum size. | [optional] 
 **classification** | [**Classification**](Classification.md) |  | 
 **creation_ts** | **str** | Timestamp when the report was published first time | 

@@ -1,5 +1,6 @@
 # ForumObject
 
+The forum the actor is associated with. Not present on chats actors.
 
 ## Properties
 

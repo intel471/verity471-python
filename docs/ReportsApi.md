@@ -28,7 +28,7 @@ Method | HTTP request | Description
 
 
 # **get_reports_breach_alert_id**
-> BreachAlertByIdResponse get_reports_breach_alert_id(id, include_inline_images=include_inline_images)
+> BreachAlertByIdResponse get_reports_breach_alert_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
 
 Get a breach alert report details
 
@@ -65,10 +65,11 @@ with verity471.ApiClient(configuration) as api_client:
     api_instance = verity471.ReportsApi(api_client)
     id = 'report--6312bcbe-feb6-5b4d-bfec-ad2ddeabcc21' # str | 
     include_inline_images = True # bool | Inline images (optional)
+    max_body_chars = 56 # int | Leave out `body` and `body_translated` when longer than this many characters, setting `is_truncated`, and return `body_text`, the report's plain text, cut to this many characters. (optional)
 
     try:
         # Get a breach alert report details
-        api_response = api_instance.get_reports_breach_alert_id(id, include_inline_images=include_inline_images)
+        api_response = api_instance.get_reports_breach_alert_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
         print("The response of ReportsApi->get_reports_breach_alert_id:\n")
         pprint(api_response)
     except Exception as e:
@@ -84,6 +85,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **str**|  | 
  **include_inline_images** | **bool**| Inline images | [optional] 
+ **max_body_chars** | **int**| Leave out &#x60;body&#x60; and &#x60;body_translated&#x60; when longer than this many characters, setting &#x60;is_truncated&#x60;, and return &#x60;body_text&#x60;, the report&#39;s plain text, cut to this many characters. | [optional] 
 
 ### Return type
 
@@ -208,7 +210,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_reports_fintel_id**
-> FintelResponse get_reports_fintel_id(id, include_inline_images=include_inline_images)
+> FintelResponse get_reports_fintel_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
 
 Get a fintel report details
 
@@ -247,10 +249,11 @@ with verity471.ApiClient(configuration) as api_client:
     api_instance = verity471.ReportsApi(api_client)
     id = 'report--2e3c8a71-5811-59e0-a7bc-4a4a31a1b22f' # str | 
     include_inline_images = True # bool | Inline images (optional)
+    max_body_chars = 56 # int | Leave out `body` and `body_translated` when longer than this many characters, setting `is_truncated`, and return `body_text`, the report's plain text, cut to this many characters. (optional)
 
     try:
         # Get a fintel report details
-        api_response = api_instance.get_reports_fintel_id(id, include_inline_images=include_inline_images)
+        api_response = api_instance.get_reports_fintel_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
         print("The response of ReportsApi->get_reports_fintel_id:\n")
         pprint(api_response)
     except Exception as e:
@@ -266,6 +269,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **str**|  | 
  **include_inline_images** | **bool**| Inline images | [optional] 
+ **max_body_chars** | **int**| Leave out &#x60;body&#x60; and &#x60;body_translated&#x60; when longer than this many characters, setting &#x60;is_truncated&#x60;, and return &#x60;body_text&#x60;, the report&#39;s plain text, cut to this many characters. | [optional] 
 
 ### Return type
 
@@ -478,7 +482,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_reports_geopol_id**
-> GeopolReportDetailsResponse get_reports_geopol_id(id, include_inline_images=include_inline_images)
+> GeopolReportDetailsResponse get_reports_geopol_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
 
 Get a geopol report details
 
@@ -517,10 +521,11 @@ with verity471.ApiClient(configuration) as api_client:
     api_instance = verity471.ReportsApi(api_client)
     id = 'report--e42e87d7-b2a4-5f56-aaa2-e64c4f08e422' # str | 
     include_inline_images = True # bool | Inline images (optional)
+    max_body_chars = 56 # int | Leave out `body` and `body_translated` when longer than this many characters, setting `is_truncated`, and return `body_text`, the report's plain text, cut to this many characters. (optional)
 
     try:
         # Get a geopol report details
-        api_response = api_instance.get_reports_geopol_id(id, include_inline_images=include_inline_images)
+        api_response = api_instance.get_reports_geopol_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
         print("The response of ReportsApi->get_reports_geopol_id:\n")
         pprint(api_response)
     except Exception as e:
@@ -536,6 +541,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **str**|  | 
  **include_inline_images** | **bool**| Inline images | [optional] 
+ **max_body_chars** | **int**| Leave out &#x60;body&#x60; and &#x60;body_translated&#x60; when longer than this many characters, setting &#x60;is_truncated&#x60;, and return &#x60;body_text&#x60;, the report&#39;s plain text, cut to this many characters. | [optional] 
 
 ### Return type
 
@@ -836,7 +842,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_reports_info_id**
-> InfoReportResponse get_reports_info_id(id, include_inline_images=include_inline_images)
+> InfoReportResponse get_reports_info_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
 
 Get an info report details
 
@@ -875,10 +881,11 @@ with verity471.ApiClient(configuration) as api_client:
     api_instance = verity471.ReportsApi(api_client)
     id = 'report--f9a6b8f4-f931-5781-856e-f435af22074e' # str | 
     include_inline_images = True # bool | Inline images (optional)
+    max_body_chars = 56 # int | Leave out `body` and `body_translated` when longer than this many characters, setting `is_truncated`, and return `body_text`, the report's plain text, cut to this many characters. (optional)
 
     try:
         # Get an info report details
-        api_response = api_instance.get_reports_info_id(id, include_inline_images=include_inline_images)
+        api_response = api_instance.get_reports_info_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
         print("The response of ReportsApi->get_reports_info_id:\n")
         pprint(api_response)
     except Exception as e:
@@ -894,6 +901,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **str**|  | 
  **include_inline_images** | **bool**| Inline images | [optional] 
+ **max_body_chars** | **int**| Leave out &#x60;body&#x60; and &#x60;body_translated&#x60; when longer than this many characters, setting &#x60;is_truncated&#x60;, and return &#x60;body_text&#x60;, the report&#39;s plain text, cut to this many characters. | [optional] 
 
 ### Return type
 
@@ -1104,7 +1112,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_reports_malware_id**
-> MalwareReportResponse get_reports_malware_id(id, include_inline_images=include_inline_images)
+> MalwareReportResponse get_reports_malware_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
 
 Get a malware report details
 
@@ -1143,10 +1151,11 @@ with verity471.ApiClient(configuration) as api_client:
     api_instance = verity471.ReportsApi(api_client)
     id = 'report--407ec14f-23c5-5d6b-8e3d-0b8d9d7413a2' # str | 
     include_inline_images = True # bool | Inline images (optional)
+    max_body_chars = 56 # int | Leave out `body` and `body_translated` when longer than this many characters, setting `is_truncated`, and return `body_text`, the report's plain text, cut to this many characters. (optional)
 
     try:
         # Get a malware report details
-        api_response = api_instance.get_reports_malware_id(id, include_inline_images=include_inline_images)
+        api_response = api_instance.get_reports_malware_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
         print("The response of ReportsApi->get_reports_malware_id:\n")
         pprint(api_response)
     except Exception as e:
@@ -1162,6 +1171,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **str**|  | 
  **include_inline_images** | **bool**| Inline images | [optional] 
+ **max_body_chars** | **int**| Leave out &#x60;body&#x60; and &#x60;body_translated&#x60; when longer than this many characters, setting &#x60;is_truncated&#x60;, and return &#x60;body_text&#x60;, the report&#39;s plain text, cut to this many characters. | [optional] 
 
 ### Return type
 
@@ -1378,7 +1388,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **get_reports_spot_id**
-> SpotReportResponse get_reports_spot_id(id, include_inline_images=include_inline_images)
+> SpotReportResponse get_reports_spot_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
 
 Get a spot report details
 
@@ -1417,10 +1427,11 @@ with verity471.ApiClient(configuration) as api_client:
     api_instance = verity471.ReportsApi(api_client)
     id = 'report--32b605e5-362c-5c10-b797-38f25da8cc0d' # str | 
     include_inline_images = True # bool | Inline images (optional)
+    max_body_chars = 56 # int | Leave out `body` and `body_translated` when longer than this many characters, setting `is_truncated`, and return `body_text`, the report's plain text, cut to this many characters. (optional)
 
     try:
         # Get a spot report details
-        api_response = api_instance.get_reports_spot_id(id, include_inline_images=include_inline_images)
+        api_response = api_instance.get_reports_spot_id(id, include_inline_images=include_inline_images, max_body_chars=max_body_chars)
         print("The response of ReportsApi->get_reports_spot_id:\n")
         pprint(api_response)
     except Exception as e:
@@ -1436,6 +1447,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **str**|  | 
  **include_inline_images** | **bool**| Inline images | [optional] 
+ **max_body_chars** | **int**| Leave out &#x60;body&#x60; and &#x60;body_translated&#x60; when longer than this many characters, setting &#x60;is_truncated&#x60;, and return &#x60;body_text&#x60;, the report&#39;s plain text, cut to this many characters. | [optional] 
 
 ### Return type
 
