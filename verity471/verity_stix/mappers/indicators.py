@@ -124,6 +124,14 @@ class IndicatorsMapper(BaseMapper):
                 "confidence": item["confidence"],
                 "custom_properties": custom_properties
             }
+            # Only `True` is sent: `revoked` defaults to false and stix2 leaves defaults out.
+            # OpenCTI ignores `revoked` itself: it derives it from `valid_until` on create and
+            # keeps it on upsert unless the score changes. Without `valid_until` it expires the
+            # indicator a second after `valid_from`, and score 0 makes the upsert apply that.
+            if (item.get("revocation") or {}).get("revoked"):
+                indicator_kwargs["revoked"] = True
+                indicator_kwargs.pop("valid_until")
+                custom_properties["x_opencti_score"] = 0
             if kill_chain_phases := item.get("kill_chain_phases"):
                 indicator_kwargs["kill_chain_phases"] = [
                     KillChainPhase(**{**kw, 'phase_name': kw['phase_name'].replace('_', '-')})

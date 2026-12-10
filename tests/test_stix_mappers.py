@@ -348,3 +348,25 @@ def test_map_invalid_indicator():
         "activity": {"first_seen_ts": "2026-01-23T15:24:54.356273Z"}
     })
     print(result.serialize())
+
+@pytest.mark.parametrize(
+    "revocation, expected",
+    [
+        pytest.param({"revoked": True}, True, id="revoked"),
+        pytest.param({"revoked": False}, None, id="not-revoked"),
+        pytest.param({}, None, id="empty"),
+        pytest.param(None, None, id="null"),
+    ],
+)
+def test_indicator_revocation(revocation, expected):
+    api_response = read_fixture(f'{PREFIX}/fixtures/indicators_ipv4_input.json')
+    for item in api_response["indicators"]:
+        item["revocation"] = revocation
+    result = IndicatorsMapper(STIXMapperSettings(ioc_opencti_score=70)).map(api_response)
+    indicators = [o for o in json.loads(result.serialize())["objects"] if o["type"] == "indicator"]
+    assert indicators
+    for o in indicators:
+        assert o.get("revoked") == expected
+        # OpenCTI only applies a revocation without `valid_until` and with score 0
+        assert ("valid_until" in o) is (not expected)
+        assert o["x_opencti_score"] == (0 if expected else 70)
