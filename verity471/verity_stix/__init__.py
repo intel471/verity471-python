@@ -22,6 +22,11 @@ class STIXMapperSettings(NamedTuple):
     # ``credential`` field. Set False to emit the account without it; the
     # password strength is still noted in the description.
     credentials_include_plain_password: bool = True
+    # Map report victims' countries, regions and sectors, and report locations,
+    # to Location and sector Identity objects (named as in OpenCTI's reference
+    # datasets, countries with ISO codes), with victim `located-at` country and
+    # `part-of` sector relationships. Set False to leave them out.
+    map_locations_and_sectors: bool = True
     # Cache for parent objects fetched while mapping (e.g. a product's marketplace,
     # a resource's bot product), keyed internally by mapper. Leave as None: mappers
     # that fetch create one per run, and AlertsMapper shares one across all targets

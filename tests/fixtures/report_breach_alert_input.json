@@ -50,13 +50,13 @@
                             }
                         }
                     ],
-                    "country": "Lorem ipsum",
+                    "country": "United States",
                     "revenue": "Lorem ipsum",
-                    "region": "Lorem ipsum",
+                    "region": "North America",
                     "industries": [
                         {
-                            "industry": "Consumer business industry",
-                            "sector": "Lorem ipsum"
+                            "industry": "Banking and securities industry",
+                            "sector": "Financial services sector"
                         }
                     ]
                 }
