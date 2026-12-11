@@ -39,6 +39,41 @@
       "type": "identity"
     },
     {
+      "country": "RU",
+      "created": "2026-12-09T16:57:49.633349Z",
+      "id": "location--efa1b9b0-dc59-5bad-baa2-4fc495e55fcc",
+      "modified": "2026-12-09T16:57:49.633349Z",
+      "name": "Russian Federation",
+      "spec_version": "2.1",
+      "type": "location",
+      "x_opencti_aliases": [
+        "RUS",
+        "RU",
+        "Russia"
+      ],
+      "x_opencti_location_type": "Country"
+    },
+    {
+      "created": "2026-12-09T16:57:49.633472Z",
+      "id": "location--2e9ef300-a1ab-5c9f-9297-dde66b71cae2",
+      "modified": "2026-12-09T16:57:49.633472Z",
+      "name": "Europe",
+      "region": "europe",
+      "spec_version": "2.1",
+      "type": "location",
+      "x_opencti_location_type": "Region"
+    },
+    {
+      "created": "2026-12-09T16:57:49.633553Z",
+      "id": "relationship--c8b4274b-34b9-554f-be20-5f6ff7c040ef",
+      "modified": "2026-12-09T16:57:49.633553Z",
+      "relationship_type": "located-at",
+      "source_ref": "location--efa1b9b0-dc59-5bad-baa2-4fc495e55fcc",
+      "spec_version": "2.1",
+      "target_ref": "location--2e9ef300-a1ab-5c9f-9297-dde66b71cae2",
+      "type": "relationship"
+    },
+    {
       "created": "2026-02-03T15:51:19.448577Z",
       "created_by_ref": "identity--ba6a107e-4a66-5fd3-833c-43318ba163fd",
       "description": "Distributed-denial-of-service (DDoS) attacks constitute a business continuity risk for organizations",
@@ -87,7 +122,10 @@
       ],
       "object_refs": [
         "threat-actor--c48054b6-e238-564a-ba9f-6f27f9675063",
-        "identity--9454819f-6f1c-50c1-bd85-6c44c91ea18b"
+        "identity--9454819f-6f1c-50c1-bd85-6c44c91ea18b",
+        "location--efa1b9b0-dc59-5bad-baa2-4fc495e55fcc",
+        "location--2e9ef300-a1ab-5c9f-9297-dde66b71cae2",
+        "relationship--c8b4274b-34b9-554f-be20-5f6ff7c040ef"
       ],
       "published": "2026-01-06T11:00:00Z",
       "report_types": [

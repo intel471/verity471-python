@@ -55,6 +55,159 @@
       "type": "identity"
     },
     {
+      "country": "US",
+      "created": "2026-12-09T16:57:49.630116Z",
+      "id": "location--e79b4cf1-a256-5efa-bc74-c94c7c7ffde0",
+      "modified": "2026-12-09T16:57:49.630116Z",
+      "name": "United States of America",
+      "spec_version": "2.1",
+      "type": "location",
+      "x_opencti_aliases": [
+        "USA",
+        "US",
+        "U.S.",
+        "United States"
+      ],
+      "x_opencti_location_type": "Country"
+    },
+    {
+      "created": "2026-12-09T16:57:49.630259Z",
+      "id": "location--713e5fdc-da7b-5735-958d-d7dc664efa7f",
+      "modified": "2026-12-09T16:57:49.630259Z",
+      "name": "Northern America",
+      "region": "northern-america",
+      "spec_version": "2.1",
+      "type": "location",
+      "x_opencti_location_type": "Region"
+    },
+    {
+      "created": "2026-12-09T16:57:49.630349Z",
+      "id": "relationship--98d1ce2f-0759-5c90-a6e9-100a3a2299a7",
+      "modified": "2026-12-09T16:57:49.630349Z",
+      "relationship_type": "located-at",
+      "source_ref": "location--e79b4cf1-a256-5efa-bc74-c94c7c7ffde0",
+      "spec_version": "2.1",
+      "target_ref": "location--713e5fdc-da7b-5735-958d-d7dc664efa7f",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-09T16:57:49.630437Z",
+      "created_by_ref": "identity--ba6a107e-4a66-5fd3-833c-43318ba163fd",
+      "id": "relationship--4ac6a0ae-fa9d-5392-918a-664d6157bc2c",
+      "labels": [
+        "platform:verity471"
+      ],
+      "modified": "2026-12-09T16:57:49.630437Z",
+      "object_marking_refs": [
+        "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+      ],
+      "relationship_type": "located-at",
+      "source_ref": "identity--b7403ffd-634d-52ec-964d-bb755241c27c",
+      "spec_version": "2.1",
+      "target_ref": "location--e79b4cf1-a256-5efa-bc74-c94c7c7ffde0",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-09T16:57:49.630519Z",
+      "id": "identity--af3c6c07-1585-59ea-83a2-f7f3e24af6c9",
+      "identity_class": "class",
+      "modified": "2026-12-09T16:57:49.630519Z",
+      "name": "Banking institutions",
+      "spec_version": "2.1",
+      "type": "identity"
+    },
+    {
+      "created": "2026-12-09T16:57:49.630579Z",
+      "id": "identity--283d4ea0-b6f1-5421-bdab-117a33fdb2b7",
+      "identity_class": "class",
+      "modified": "2026-12-09T16:57:49.630579Z",
+      "name": "Finance",
+      "spec_version": "2.1",
+      "type": "identity"
+    },
+    {
+      "created": "2026-12-09T16:57:49.630639Z",
+      "id": "relationship--2d10d5e6-83ef-5778-b1b0-22f912614d2f",
+      "modified": "2026-12-09T16:57:49.630639Z",
+      "relationship_type": "part-of",
+      "source_ref": "identity--af3c6c07-1585-59ea-83a2-f7f3e24af6c9",
+      "spec_version": "2.1",
+      "target_ref": "identity--283d4ea0-b6f1-5421-bdab-117a33fdb2b7",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-09T16:57:49.630708Z",
+      "created_by_ref": "identity--ba6a107e-4a66-5fd3-833c-43318ba163fd",
+      "id": "relationship--8e3780aa-1da8-5b95-8354-4527bd5aeec4",
+      "labels": [
+        "platform:verity471"
+      ],
+      "modified": "2026-12-09T16:57:49.630708Z",
+      "object_marking_refs": [
+        "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+      ],
+      "relationship_type": "part-of",
+      "source_ref": "identity--b7403ffd-634d-52ec-964d-bb755241c27c",
+      "spec_version": "2.1",
+      "target_ref": "identity--af3c6c07-1585-59ea-83a2-f7f3e24af6c9",
+      "type": "relationship"
+    },
+    {
+      "confidence": 15,
+      "created": "2026-12-10T13:48:47.084256Z",
+      "created_by_ref": "identity--ba6a107e-4a66-5fd3-833c-43318ba163fd",
+      "id": "relationship--7188232e-3c0c-5764-9bb6-3bebc8eb3425",
+      "labels": [
+        "platform:verity471"
+      ],
+      "modified": "2026-12-10T13:48:47.084256Z",
+      "object_marking_refs": [
+        "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+      ],
+      "relationship_type": "targets",
+      "source_ref": "threat-actor--5edd2856-cb02-566e-a052-d158a2d11bcd",
+      "spec_version": "2.1",
+      "start_time": "2026-01-06T10:00:00Z",
+      "target_ref": "identity--b7403ffd-634d-52ec-964d-bb755241c27c",
+      "type": "relationship"
+    },
+    {
+      "confidence": 15,
+      "created": "2026-12-10T13:48:47.084435Z",
+      "created_by_ref": "identity--ba6a107e-4a66-5fd3-833c-43318ba163fd",
+      "id": "relationship--fa93d863-8e19-562b-b3d0-a5e32cec903b",
+      "labels": [
+        "platform:verity471"
+      ],
+      "modified": "2026-12-10T13:48:47.084435Z",
+      "object_marking_refs": [
+        "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+      ],
+      "relationship_type": "targets",
+      "source_ref": "threat-actor--5edd2856-cb02-566e-a052-d158a2d11bcd",
+      "spec_version": "2.1",
+      "target_ref": "location--e79b4cf1-a256-5efa-bc74-c94c7c7ffde0",
+      "type": "relationship"
+    },
+    {
+      "confidence": 15,
+      "created": "2026-12-10T13:48:47.084704Z",
+      "created_by_ref": "identity--ba6a107e-4a66-5fd3-833c-43318ba163fd",
+      "id": "relationship--52aa023c-8507-5050-8d78-c7c2a62e1508",
+      "labels": [
+        "platform:verity471"
+      ],
+      "modified": "2026-12-10T13:48:47.084704Z",
+      "object_marking_refs": [
+        "marking-definition--f88d31f6-486f-44da-b317-01333bde0b82"
+      ],
+      "relationship_type": "targets",
+      "source_ref": "threat-actor--5edd2856-cb02-566e-a052-d158a2d11bcd",
+      "spec_version": "2.1",
+      "target_ref": "identity--af3c6c07-1585-59ea-83a2-f7f3e24af6c9",
+      "type": "relationship"
+    },
+    {
       "confidence": 15,
       "content": "",
       "created": "2026-02-03T15:51:19.447005Z",
@@ -86,7 +239,18 @@
       ],
       "object_refs": [
         "threat-actor--5edd2856-cb02-566e-a052-d158a2d11bcd",
-        "identity--b7403ffd-634d-52ec-964d-bb755241c27c"
+        "identity--b7403ffd-634d-52ec-964d-bb755241c27c",
+        "location--e79b4cf1-a256-5efa-bc74-c94c7c7ffde0",
+        "location--713e5fdc-da7b-5735-958d-d7dc664efa7f",
+        "relationship--98d1ce2f-0759-5c90-a6e9-100a3a2299a7",
+        "relationship--4ac6a0ae-fa9d-5392-918a-664d6157bc2c",
+        "identity--af3c6c07-1585-59ea-83a2-f7f3e24af6c9",
+        "identity--283d4ea0-b6f1-5421-bdab-117a33fdb2b7",
+        "relationship--2d10d5e6-83ef-5778-b1b0-22f912614d2f",
+        "relationship--8e3780aa-1da8-5b95-8354-4527bd5aeec4",
+        "relationship--7188232e-3c0c-5764-9bb6-3bebc8eb3425",
+        "relationship--fa93d863-8e19-562b-b3d0-a5e32cec903b",
+        "relationship--52aa023c-8507-5050-8d78-c7c2a62e1508"
       ],
       "published": "2026-01-06T10:00:00Z",
       "report_types": [

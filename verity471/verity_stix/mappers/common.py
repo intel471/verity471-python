@@ -241,18 +241,24 @@ class BaseMapper(ABC):
                 for link in self.map_links(links_sources) if link.url]
 
     def relate(self, source_ref: str, target_ref: str, relationship_type: str = "related-to",
-               description: str = None) -> Relationship:
+               description: str = None, start_time: str = None,
+               confidence: int = None) -> Relationship:
         """Build a STIX Relationship with the standard author/marking/label wiring.
 
         ``description`` annotates the role the edge represents (e.g. "sender" /
         "recipient" / "author") when the relationship_type alone is ambiguous.
+        ``start_time`` is part of the ID, as in OpenCTI: edges that differ only in
+        it stay separate there.
         """
         return Relationship(
-            id=pycti.StixCoreRelationship.generate_id(relationship_type, source_ref, target_ref),
+            id=pycti.StixCoreRelationship.generate_id(relationship_type, source_ref, target_ref,
+                                                      start_time=start_time),
             relationship_type=relationship_type,
             source_ref=source_ref,
             target_ref=target_ref,
             description=description,
+            start_time=start_time,
+            confidence=confidence,
             created_by_ref=author_identity,
             labels=[PLATFORM_VERITY471],
             object_marking_refs=[MARKING],

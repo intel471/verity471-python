@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **actor_or_group** | **str** | Actor or group name | 
 **body** | **str** | Main content body of the report. This field may be omitted in streaming responses when content exceeds the configured maximum size; fetch full report by ID if needed. | [optional] 
+**body_text** | **str** | Plain text of the report without HTML or images, cut to max_body_chars. Returned only when max_body_chars is set. | [optional] 
 **classification** | [**Classification**](Classification.md) |  | 
 **confidence** | [**Confidence**](Confidence.md) |  | 
 **creation_ts** | **str** | Timestamp when the report was published first time | 

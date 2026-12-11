@@ -1,4 +1,5 @@
 import datetime
+import html
 import logging
 import re
 from enum import Enum
@@ -6,6 +7,7 @@ from typing import List, NamedTuple, Union, Callable
 
 from pytz import UTC
 from stix2 import Bundle, ExternalReference, Report, ThreatActor
+from stix2.utils import parse_into_datetime
 
 from verity471.verity_stix.exceptions import VerityStixException
 from .entities import EntitiesMapper
@@ -13,6 +15,8 @@ from .entities import EntitiesMapper
 from .. import STIXMapperSettings, author_identity, StixObjects
 from .common import BaseMapper, StixMapper
 from ..constants import INTEL_471, MARKING, PLATFORM_VERITY471, REMOVE_HTML_REGEX
+from ..locations import (map_country, map_region, map_sector_with_parent, reference_relationship,
+                         sector_names)
 from ..sdo import map_organization
 
 
@@ -99,13 +103,13 @@ class ReportMapper(BaseMapper):
             links_path="",
             contents_paths=["body"]
         ),
-        # No entities in geopol. Map Locations (also for other types)
+        # No entities in geopol; its locations are mapped in _get_locations_and_sectors
         ReportType.GEOPOL: ReportSettings(
             method_name="get_reports_geopol_id",
             portal_url_fragment="geopol/geopolReportView",
             description_path_or_extractor=lambda src: (re.search(r'<p>(.*?)</p>', src.get("body") or "", flags=re.S) or [None, ""])[1],
             entities_path_or_extractor="entities",
-            victims_path="",
+            victims_path="victims",
             links_path="",
             contents_paths=["body"]
         )
@@ -156,6 +160,12 @@ class ReportMapper(BaseMapper):
             object_refs.extend(entities.get())
         if victims := self._get_victims(source):
             object_refs.extend(victims.get())
+        if self.settings.map_locations_and_sectors:
+            object_refs.extend(self._get_locations_and_sectors(source).get())
+        confidence = self.map_confidence(source.get("assessment", {}).get("admiralty_code") or
+                                         source.get("confidence", {}).get("level"))
+        if self._get_type(source) == ReportType.BREACH_ALERT:
+            object_refs.extend(self._get_breach_alert_targets(source, entities, confidence).get())
         if not object_refs:
             object_refs.extend([author_identity])
 
@@ -189,8 +199,7 @@ class ReportMapper(BaseMapper):
             "name": name,
             "description": description,
             "report_types": report_types,
-            "confidence": self.map_confidence(source.get("assessment", {}).get("admiralty_code") or
-                                              source.get("confidence", {}).get("level")),
+            "confidence": confidence,
             "published": time_published,
             "labels": labels,
             "external_references": self._get_external_references(source),
@@ -318,6 +327,93 @@ class ReportMapper(BaseMapper):
                     map_organization(victim_src["name"], uri))
             return stix_objects
 
+    def _get_locations_and_sectors(self, source: dict) -> StixObjects:
+        """
+        Victims' countries, regions and sectors, linked to the victim organization
+        (`located-at` country, `part-of` sector), and the report's `locations`
+        (countries and regions only: the `link` they carry says how the location
+        relates to the report's subject, which is not mapped).
+        """
+        stix_objects = StixObjects()
+        victims = self._extract_value(source, "victims_path") or []
+        for victim_src in [victims] if isinstance(victims, dict) else victims:
+            if not victim_src.get("name"):
+                continue
+            organization_id = map_organization(victim_src["name"]).id
+            if country := self._add_location(stix_objects, victim_src.get("country"), victim_src.get("region")):
+                stix_objects.add(self.relate(organization_id, country.id, "located-at"))
+            for industry_src in victim_src.get("industries") or []:
+                for name in sector_names(industry_src.get("sector"), industry_src.get("industry")):
+                    sector_objects = map_sector_with_parent(name)
+                    stix_objects.extend(sector_objects)
+                    stix_objects.add(self.relate(organization_id, sector_objects[0].id, "part-of"))
+        for location_src in source.get("locations") or []:
+            self._add_location(stix_objects, location_src.get("country"), location_src.get("region"),
+                               location_src.get("iso"))
+        return stix_objects
+
+    def _get_breach_alert_targets(self, source: dict, entities: StixObjects, confidence: int) -> StixObjects:
+        """
+        A breach alert states that its actor (`actor_or_group`) possibly compromised
+        its victims, so the actor `targets` each victim organization, dated with the
+        alert. With locations and sectors on, the actor also `targets` each victim's
+        country and sector: undated, so they merge into one edge per actor and target
+        in OpenCTI, where dashboards and actor pages only count direct `targets` edges.
+        """
+        stix_objects = StixObjects()
+        actor_name = (source.get("actor_or_group") or "").strip()
+        if not actor_name:
+            return stix_objects
+        # The actor usually also comes as a Handle entity; reuse it, else map it the same way
+        actor = next((i for i in (entities.get() if entities else [])
+                      if isinstance(i, ThreatActor) and i.name.casefold() == actor_name.casefold()), None)
+        if not actor:
+            # None when the name can't be mapped (e.g. a single character)
+            if not (actor := self.entities_mapper.map(type="Handle", value=actor_name)):
+                return stix_objects
+            stix_objects.add(actor)
+        start_time = self._format_timestamp(source.get("creation_ts"))
+        victims = self._extract_value(source, "victims_path") or []
+        for victim_src in [victims] if isinstance(victims, dict) else victims:
+            if not victim_src.get("name"):
+                continue
+            organization_id = map_organization(victim_src["name"]).id
+            stix_objects.add(self.relate(actor.id, organization_id, "targets",
+                                         start_time=start_time, confidence=confidence))
+            if not self.settings.map_locations_and_sectors:
+                continue
+            if country := map_country(victim_src.get("country")):
+                stix_objects.add(self.relate(actor.id, country.id, "targets", confidence=confidence))
+            for industry_src in victim_src.get("industries") or []:
+                for name in sector_names(industry_src.get("sector"), industry_src.get("industry")):
+                    sector_id = map_sector_with_parent(name)[0].id
+                    stix_objects.add(self.relate(actor.id, sector_id, "targets", confidence=confidence))
+        return stix_objects
+
+    @staticmethod
+    def _add_location(stix_objects: StixObjects, country_name: str, region_name: str, iso: str = None):
+        """Add the country and its region (linked `located-at`); return the country, if any."""
+        country = map_country(country_name, iso)
+        region = map_region(region_name)
+        stix_objects.extend([i for i in (country, region) if i])
+        if country and region:
+            stix_objects.add(reference_relationship(country.id, region.id, "located-at"))
+        return country
+
+    @staticmethod
+    def _format_timestamp(value) -> Union[str, None]:
+        """
+        Format an API timestamp (ISO string, datetime or epoch millis) the way OpenCTI
+        writes dates into IDs (milliseconds, `Z`), so that IDs built from it match.
+        """
+        if not value:
+            return None
+        if isinstance(value, (int, float)):
+            parsed = datetime.datetime.fromtimestamp(value / 1000, UTC)
+        else:
+            parsed = parse_into_datetime(value)
+        return parsed.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
     @staticmethod
     def _format_published(epoch_millis: int):
         """
@@ -355,6 +451,8 @@ class ReportMapper(BaseMapper):
         value = self._extract_value(source, "description_path_or_extractor")
         if value and isinstance(value, str):
             return re.sub(REMOVE_HTML_REGEX, "", value)
+        # With `max_body_chars` a long report comes without `body`, cut to `body_text`
+        return source.get("body_text") or None
 
     @staticmethod
     def _get_malware_families_names(entities: StixObjects) -> List[str]:
@@ -365,6 +463,10 @@ class ReportMapper(BaseMapper):
         contents_paths = self.reports_settings.get(self._get_type(source)).contents_paths or []
         for path in contents_paths:
             value = self._extract_value_by_path(source, path)
+            if path == "body" and not value and (body_text := source.get("body_text")):
+                # With `max_body_chars` a long report comes without `body`, cut to plain
+                # text in `body_text`: escaped here, one paragraph per line
+                value = "\n".join(f"<p>{html.escape(line)}</p>" for line in body_text.splitlines() if line.strip())
             if value and isinstance(value, str):
                 if len(contents_paths) > 1:
                     heading = " ".join([i.capitalize() for i in re.findall(

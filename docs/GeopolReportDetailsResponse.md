@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **active_event** | **bool** | Report related active event | [optional] 
 **attachments** | [**List[ReportAttachment]**](ReportAttachment.md) | List of attachments related to the report | [optional] 
 **body** | **str** | Main content body of the report | [optional] 
+**body_text** | **str** | Plain text of the report without HTML or images, cut to max_body_chars. Returned only when max_body_chars is set. | [optional] 
 **classification** | [**Classification**](Classification.md) |  | 
 **country_profiles** | [**List[CountryProfileResponse]**](CountryProfileResponse.md) | Report related country profiles | [optional] 
 **creation_ts** | **str** | Timestamp when the report was published first time | 

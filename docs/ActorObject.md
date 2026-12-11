@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **forum** | [**ForumObject**](ForumObject.md) |  | [optional] 
 **handles** | **List[str]** | Actor names - from most current in use first, and list historical handles. | [optional] 
 **id** | **str** |  | 
+**instant_message_server** | [**ImServer**](ImServer.md) |  | [optional] 
 
 ## Example
 
