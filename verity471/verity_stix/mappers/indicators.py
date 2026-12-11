@@ -105,122 +105,121 @@ class IndicatorsMapper(BaseMapper):
             if skipped := len(items) - len(kept):
                 log.info("Skipped %d of %d indicators as expired", skipped, len(items))
             items = kept
-        # Records with the same pattern map to one STIX Indicator. If any of them is
-        # active, revoked ones are left out, so the result doesn't depend on their order.
-        active_patterns = {i.get("pattern") for i in items if not self._is_revoked(i)}
-        for item in items:
-            if self._is_revoked(item) and item.get("pattern") in active_patterns:
+        # Records with the same pattern map to one STIX Indicator (its ID comes from the
+        # pattern). If any of them is mapped as active, the revoked ones are left out, so
+        # the result doesn't depend on their order within the page.
+        mapped = [(item, result) for item in items if (result := self._map_item(item))]
+        active_ids = {indicator.id for _, (indicator, _) in mapped if not indicator.get("revoked")}
+        for item, (indicator, stix_objects) in mapped:
+            if indicator.get("revoked") and indicator.id in active_ids:
                 log.debug("Skipping revoked indicator %s: an active one has the same pattern", item.get("id"))
                 continue
-            mapping_config = self.mapping_configs.get(item["type"])
-            if not mapping_config:
-                continue
-            threat_data = item["threat"]["data"]
-            if "malware_family" in threat_data:
-                name = threat_data["malware_family"]["name"]
-                threat_object = map_malware(name)
-            elif "bulletproof_hosting" in threat_data:
-                name = threat_data["bulletproof_hosting"]["provider"]
-                threat_object = map_infrastructure(name)
-            else:
-                log.warning("Unknown threat data for indicator %s", item.get("id"))
-                continue
-            labels = [name, PLATFORM_VERITY471]
-            try:
-                labels.extend(self.get_girs_labels(item["classification"]["girs"]))
-            except KeyError:
-                pass
-            custom_properties = {"x_opencti_main_observable_type": mapping_config.opencti_type}
-            try:
-                pattern = item["pattern"]
-            except KeyError:
-                log.warning("Can't get pattern for indicator %s", item.get("id"))
-                continue
-            if self.settings.ioc_opencti_score:
-                custom_properties["x_opencti_score"] = self.settings.ioc_opencti_score
-            
-            indicator_kwargs = {
-                "pattern_type": item["pattern_type"],
-                "id": pycti.Indicator.generate_id(pattern),
-                "pattern": pattern,
-                "pattern_version": item["pattern_version"],
-                "indicator_types": ["malicious-activity"],
-                # An unreadable value is passed on as is, for stix2 to reject the indicator
-                "valid_from": (_parse_datetime(item["activity"]["first_seen_ts"], item)
-                               or item["activity"]["first_seen_ts"]),
-                "valid_until": _parse_datetime(item.get("expiration_ts"), item) or item.get("expiration_ts"),
-                "created_by_ref": author_identity,
-                "object_marking_refs": [MARKING],
-                "name": mapping_config.name_extractor(item),
-                "description": item.get("description"),
-                "labels": labels,
-                "confidence": item["confidence"],
-                "custom_properties": custom_properties
-            }
-            # Only `True` is sent: `revoked` defaults to false and stix2 leaves defaults out.
-            # OpenCTI ignores `revoked` itself: it derives it from `valid_until` on create and
-            # keeps it on upsert unless the score changes. Without `valid_until` it expires the
-            # indicator a second after `valid_from`, and score 0 makes the upsert apply that.
-            if self._is_revoked(item):
-                indicator_kwargs["revoked"] = True
-                indicator_kwargs.pop("valid_until")
-                custom_properties["x_opencti_score"] = 0
-            if kill_chain_phases := item.get("kill_chain_phases"):
-                indicator_kwargs["kill_chain_phases"] = [
-                    KillChainPhase(**{**kw, 'phase_name': kw['phase_name'].replace('_', '-')})
-                    for kw in kill_chain_phases
-                ]
-            try:
-                indicator = Indicator(**indicator_kwargs)
-            except InvalidValueError as e:
-                log.warning("Can't map indicator `%s`: %s", item.get("id"), e)
-                continue
-            r1 = Relationship(
-                id=pycti.StixCoreRelationship.generate_id(
-                    relationship_type="indicates",
-                    source_ref=indicator.id,
-                    target_ref=threat_object.id),
-                source_ref=indicator,
-                relationship_type="indicates",
-                target_ref=threat_object,
-                created_by_ref=author_identity,
-                labels=[PLATFORM_VERITY471],
-                object_marking_refs=[MARKING]
-            )
-
-            for stix_object in [
-                threat_object,
-                indicator,
-                r1,
-                author_identity,
-                MARKING,
-            ]:
-                container.add(stix_object)
-
-            try:
-                observable = mapping_config.entities_mapper(**mapping_config.kwargs_extractor(item))
-            except InvalidValueError as e:
-                log.warning("Can't map observable `%s`: %s", item.get('id'), e)
-            else:
-                if observable:
-                    r2 = Relationship(
-                        id=pycti.StixCoreRelationship.generate_id(
-                            relationship_type="based-on",
-                            source_ref=indicator.id,
-                            target_ref=observable.id),
-                        source_ref=indicator,
-                        relationship_type="based-on",
-                        target_ref=observable,
-                        created_by_ref=author_identity,
-                        labels=[PLATFORM_VERITY471],
-                        object_marking_refs=[MARKING]
-                    )
-                    container.add(observable)
-                    container.add(r2)
+            container.extend(stix_objects)
 
         if container:
             bundle = Bundle(*container.get(), allow_custom=True)
             return bundle
+
+    def _map_item(self, item: dict):
+        """Map one API record: its Indicator and all its STIX objects, or None."""
+        mapping_config = self.mapping_configs.get(item["type"])
+        if not mapping_config:
+            return None
+        threat_data = item["threat"]["data"]
+        if "malware_family" in threat_data:
+            name = threat_data["malware_family"]["name"]
+            threat_object = map_malware(name)
+        elif "bulletproof_hosting" in threat_data:
+            name = threat_data["bulletproof_hosting"]["provider"]
+            threat_object = map_infrastructure(name)
+        else:
+            log.warning("Unknown threat data for indicator %s", item.get("id"))
+            return None
+        labels = [name, PLATFORM_VERITY471]
+        try:
+            labels.extend(self.get_girs_labels(item["classification"]["girs"]))
+        except KeyError:
+            pass
+        custom_properties = {"x_opencti_main_observable_type": mapping_config.opencti_type}
+        try:
+            pattern = item["pattern"]
+        except KeyError:
+            log.warning("Can't get pattern for indicator %s", item.get("id"))
+            return None
+        if self.settings.ioc_opencti_score:
+            custom_properties["x_opencti_score"] = self.settings.ioc_opencti_score
+
+        indicator_kwargs = {
+            "pattern_type": item["pattern_type"],
+            "id": pycti.Indicator.generate_id(pattern),
+            "pattern": pattern,
+            "pattern_version": item["pattern_version"],
+            "indicator_types": ["malicious-activity"],
+            # An unreadable value is passed on as is, for stix2 to reject the indicator
+            "valid_from": (_parse_datetime(item["activity"]["first_seen_ts"], item)
+                           or item["activity"]["first_seen_ts"]),
+            "valid_until": _parse_datetime(item.get("expiration_ts"), item) or item.get("expiration_ts"),
+            "created_by_ref": author_identity,
+            "object_marking_refs": [MARKING],
+            "name": mapping_config.name_extractor(item),
+            "description": item.get("description"),
+            "labels": labels,
+            "confidence": item["confidence"],
+            "custom_properties": custom_properties
+        }
+        # Only `True` is sent: `revoked` defaults to false and stix2 leaves defaults out.
+        # OpenCTI ignores `revoked` itself: it derives it from `valid_until` on create and
+        # keeps it on upsert unless the score changes. Without `valid_until` it expires the
+        # indicator a second after `valid_from`, and score 0 makes the upsert apply that.
+        if self._is_revoked(item):
+            indicator_kwargs["revoked"] = True
+            indicator_kwargs.pop("valid_until")
+            custom_properties["x_opencti_score"] = 0
+        if kill_chain_phases := item.get("kill_chain_phases"):
+            indicator_kwargs["kill_chain_phases"] = [
+                KillChainPhase(**{**kw, 'phase_name': kw['phase_name'].replace('_', '-')})
+                for kw in kill_chain_phases
+            ]
+        try:
+            indicator = Indicator(**indicator_kwargs)
+        except InvalidValueError as e:
+            log.warning("Can't map indicator `%s`: %s", item.get("id"), e)
+            return None
+        r1 = Relationship(
+            id=pycti.StixCoreRelationship.generate_id(
+                relationship_type="indicates",
+                source_ref=indicator.id,
+                target_ref=threat_object.id),
+            source_ref=indicator,
+            relationship_type="indicates",
+            target_ref=threat_object,
+            created_by_ref=author_identity,
+            labels=[PLATFORM_VERITY471],
+            object_marking_refs=[MARKING]
+        )
+
+        stix_objects = [threat_object, indicator, r1, author_identity, MARKING]
+
+        try:
+            observable = mapping_config.entities_mapper(**mapping_config.kwargs_extractor(item))
+        except InvalidValueError as e:
+            log.warning("Can't map observable `%s`: %s", item.get('id'), e)
+        else:
+            if observable:
+                r2 = Relationship(
+                    id=pycti.StixCoreRelationship.generate_id(
+                        relationship_type="based-on",
+                        source_ref=indicator.id,
+                        target_ref=observable.id),
+                    source_ref=indicator,
+                    relationship_type="based-on",
+                    target_ref=observable,
+                    created_by_ref=author_identity,
+                    labels=[PLATFORM_VERITY471],
+                    object_marking_refs=[MARKING]
+                )
+                stix_objects.extend([observable, r2])
+        return indicator, stix_objects
 
     @staticmethod
     def _is_revoked(item: dict) -> bool:

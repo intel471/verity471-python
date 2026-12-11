@@ -463,15 +463,16 @@ class ReportMapper(BaseMapper):
         contents_paths = self.reports_settings.get(self._get_type(source)).contents_paths or []
         for path in contents_paths:
             value = self._extract_value_by_path(source, path)
+            if path == "body" and not value and (body_text := source.get("body_text")):
+                # With `max_body_chars` a long report comes without `body`, cut to plain
+                # text in `body_text`: escaped here, one paragraph per line
+                value = "\n".join(f"<p>{html.escape(line)}</p>" for line in body_text.splitlines() if line.strip())
             if value and isinstance(value, str):
                 if len(contents_paths) > 1:
                     heading = " ".join([i.capitalize() for i in re.findall(
                         r'[A-Z](?:[a-z]+|[A-Z]*(?=[A-Z]|$))|[a-z]+', path.split(".")[-1])])
                     content_bits.append(f"<h1>{heading}</h1>")
                 content_bits.append(value)
-        if not content_bits and contents_paths and (body_text := source.get("body_text")):
-            # Plain text (see _get_description): escaped, one paragraph per line
-            content_bits = [f"<p>{html.escape(line)}</p>" for line in body_text.splitlines() if line.strip()]
         return "\n".join(content_bits)
 
     def _map_source_reliability(self, admiralty_code: Union[str, None]):

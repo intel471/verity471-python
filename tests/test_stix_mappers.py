@@ -1,8 +1,10 @@
 import json
+import re
 
 import pytest
 
 from verity471.verity_stix import STIXMapperSettings
+from verity471.verity_stix.constants import REMOVE_HTML_REGEX
 from verity471.verity_stix.exceptions import StixMapperNotFound
 from verity471.verity_stix.mappers import ReportMapper
 from verity471.verity_stix.mappers.common import StixMapper
@@ -424,12 +426,13 @@ def test_skip_expired_indicators_from_model():
     assert {o["value"] for o in bundle.objects if o["type"] == "ipv4-addr"} == {"10.0.0.2"}
 
 
-@pytest.mark.parametrize("report_type, has_content", [
-    pytest.param("breach_alert", False, id="breach-alert"),
-    pytest.param("fintel", True, id="fintel"),
-    pytest.param("info_report", True, id="info-report"),
+@pytest.mark.parametrize("report_type, content", [
+    pytest.param("breach_alert", None, id="breach-alert"),
+    pytest.param("fintel", "<p>First &lt;line&gt;</p>\n<p>Second line</p>", id="fintel"),
+    # Info reports have several sections, each under its heading
+    pytest.param("info_report", "<h1>Body</h1>\n<p>First &lt;line&gt;</p>\n<p>Second line</p>", id="info-report"),
 ])
-def test_truncated_report_falls_back_to_body_text(report_type, has_content):
+def test_truncated_report_falls_back_to_body_text(report_type, content):
     # With `max_body_chars` a long report comes without `body` but with `body_text`
     source = {
         "id": "report--00000000-4444-5f41-9ee4-45b3ff027017",
@@ -442,10 +445,22 @@ def test_truncated_report_falls_back_to_body_text(report_type, has_content):
     report = next(o for o in ReportMapper(STIXMapperSettings(report_full_content=False)).map(source).objects
                   if o["type"] == "report")
     assert report["description"] == "First <line>\n\nSecond line"
-    if has_content:
-        assert report["content"] == "<p>First &lt;line&gt;</p>\n<p>Second line</p>"
-    else:
-        assert not report.get("content")
+    assert (report.get("content") or None) == content
+
+
+def test_truncated_info_report_with_summary_keeps_body_text():
+    source = read_fixture(f'{PREFIX}/fixtures/report_inforep_input.json')
+    report_src = source["reports"][0] if "reports" in source else source
+    report_src.pop("body", None)
+    report_src.pop("body_translated", None)
+    report_src.update(is_truncated=True, body_text="Plain excerpt")
+    assert report_src.get("executive_summary")
+    report = next(o for o in ReportMapper(STIXMapperSettings(report_full_content=False)).map(source).objects
+                  if o["type"] == "report")
+    # The summary stays the description; the excerpt takes the body's place in the content
+    assert report["description"] == re.sub(REMOVE_HTML_REGEX, "", report_src["executive_summary"])
+    assert "<h1>Body</h1>\n<p>Plain excerpt</p>" in report["content"]
+    assert report["content"].index("Executive Summary") < report["content"].index("Plain excerpt")
 
 
 def test_report_body_is_preferred_over_body_text():
@@ -528,3 +543,20 @@ def test_stix_mapper_settings_positional_arguments_keep_their_meaning():
     assert settings.lookup_cache is cache
     assert settings.map_locations_and_sectors is True
     assert settings.skip_expired_indicators is False
+
+
+@pytest.mark.parametrize("revoked", [(False, True), (True, False)], ids=["active-first", "revoked-first"])
+def test_same_pattern_up_to_whitespace_with_conflicting_revocation_is_active(revoked):
+    # The Indicator ID is generated from the trimmed pattern, so these are one Indicator
+    api_response = _same_pattern(*revoked)
+    api_response["indicators"][0]["pattern"] += " "
+    result = IndicatorsMapper(STIXMapperSettings()).map(api_response)
+    assert [bool(o.get("revoked")) for o in result.objects if o["type"] == "indicator"] == [False]
+
+
+def test_unmappable_active_record_does_not_hide_a_revoked_one():
+    # Only an active record that is mapped makes a revoked one with its pattern redundant
+    api_response = _same_pattern(False, True)
+    api_response["indicators"][0]["threat"]["data"] = {"unknown": {}}
+    result = IndicatorsMapper(STIXMapperSettings()).map(api_response)
+    assert [o.get("revoked") for o in result.objects if o["type"] == "indicator"] == [True]
