@@ -1,7 +1,9 @@
+import datetime
 import logging
 import pycti
 from stix2.exceptions import InvalidValueError
 from stix2 import Indicator, Bundle, Relationship, KillChainPhase
+from stix2.utils import parse_into_datetime
 
 
 from .. import author_identity, StixObjects
@@ -80,7 +82,12 @@ class IndicatorsMapper(BaseMapper):
             if "count" in source
             else [source]
         )
+        now = datetime.datetime.now(datetime.timezone.utc)
+        skipped = 0
         for item in items:
+            if self.settings.skip_expired_indicators and self._is_expired(item, now):
+                skipped += 1
+                continue
             mapping_config = self.mapping_configs.get(item["type"])
             if not mapping_config:
                 continue
@@ -185,6 +192,13 @@ class IndicatorsMapper(BaseMapper):
                     container.add(observable)
                     container.add(r2)
 
+        if skipped:
+            log.info("Skipped %d of %d indicators as expired", skipped, len(items))
         if container:
             bundle = Bundle(*container.get(), allow_custom=True)
             return bundle
+
+    @staticmethod
+    def _is_expired(item: dict, now: datetime.datetime) -> bool:
+        expiration_ts = item.get("expiration_ts")
+        return bool(expiration_ts) and parse_into_datetime(expiration_ts) <= now

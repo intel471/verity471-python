@@ -370,3 +370,55 @@ def test_indicator_revocation(revocation, expected):
         # OpenCTI only applies a revocation without `valid_until` and with score 0
         assert ("valid_until" in o) is (not expected)
         assert o["x_opencti_score"] == (0 if expected else 70)
+
+
+def _indicators_with_expiry(*expiries):
+    """The ipv4 fixture's indicator once per expiry, each with its own address."""
+    api_response = read_fixture(f'{PREFIX}/fixtures/indicators_ipv4_input.json')
+    template = api_response["indicators"][0]
+    indicators = []
+    for n, expiration_ts in enumerate(expiries, start=1):
+        item = json.loads(json.dumps(template))
+        address = f"10.0.0.{n}"
+        item["data"]["ipv4"]["ip_address"] = address
+        item["pattern"] = f"[ipv4-addr:value = '{address}']"
+        item["activity"]["first_seen_ts"] = "2025-01-01T00:00:00Z"
+        item["expiration_ts"] = expiration_ts
+        indicators.append(item)
+    api_response["indicators"] = indicators
+    api_response["count"] = len(indicators)
+    return api_response
+
+
+@pytest.mark.parametrize(
+    "skip, expected",
+    [
+        pytest.param(True, {"10.0.0.2", "10.0.0.3"}, id="skip"),
+        pytest.param(False, {"10.0.0.1", "10.0.0.2", "10.0.0.3"}, id="keep"),
+    ],
+)
+def test_skip_expired_indicators(skip, expected):
+    api_response = _indicators_with_expiry("2025-06-01T00:00:00Z", "2099-01-01T00:00:00Z", None)
+    result = IndicatorsMapper(STIXMapperSettings(skip_expired_indicators=skip)).map(api_response)
+    objects = json.loads(result.serialize())["objects"]
+    indicator_ids = {o["id"] for o in objects if o["type"] == "indicator"}
+    observables = {o["value"] for o in objects if o["type"] == "ipv4-addr"}
+    # The expired indicator goes with its observable and both relationships
+    assert observables == expected
+    assert len(indicator_ids) == len(expected)
+    assert {o["source_ref"] for o in objects if o["type"] == "relationship"} == indicator_ids
+
+
+def test_skip_expired_indicators_all_expired_is_empty_bundle():
+    from verity471.verity_stix.exceptions import EmptyBundle
+    api_response = _indicators_with_expiry("2025-06-01T00:00:00Z", "2025-07-01T00:00:00Z")
+    with pytest.raises(EmptyBundle):
+        StixMapper(STIXMapperSettings(skip_expired_indicators=True)).map(api_response)
+
+
+def test_skip_expired_indicators_from_model():
+    # `to_stix` maps `to_dict()`, where `expiration_ts` is a datetime, not a string
+    from verity471.models.indicators_stream import IndicatorsStream
+    api_response = _indicators_with_expiry("2025-06-01T00:00:00Z", "2099-01-01T00:00:00Z")
+    bundle = IndicatorsStream.from_dict(api_response).to_stix(STIXMapperSettings(skip_expired_indicators=True))
+    assert {o["value"] for o in bundle.objects if o["type"] == "ipv4-addr"} == {"10.0.0.2"}

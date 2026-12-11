@@ -27,6 +27,11 @@ class STIXMapperSettings(NamedTuple):
     # datasets, countries with ISO codes), with victim `located-at` country and
     # `part-of` sector relationships. Set False to leave them out.
     map_locations_and_sectors: bool = True
+    # Leave out indicators whose `expiration_ts` has passed. Meant for an initial
+    # backfill, where they would only be created already expired. Keep it off for
+    # incremental runs: updates and revocations of indicators a consumer already
+    # holds can arrive after their expiry and must get through.
+    skip_expired_indicators: bool = False
     # Cache for parent objects fetched while mapping (e.g. a product's marketplace,
     # a resource's bot product), keyed internally by mapper. Leave as None: mappers
     # that fetch create one per run, and AlertsMapper shares one across all targets
