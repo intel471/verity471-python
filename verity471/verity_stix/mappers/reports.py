@@ -366,7 +366,9 @@ class ReportMapper(BaseMapper):
         actor = next((i for i in (entities.get() if entities else [])
                       if isinstance(i, ThreatActor) and i.name.casefold() == actor_name.casefold()), None)
         if not actor:
-            actor = self.entities_mapper.map(type="Handle", value=actor_name)
+            # None when the name can't be mapped (e.g. a single character)
+            if not (actor := self.entities_mapper.map(type="Handle", value=actor_name)):
+                return stix_objects
             stix_objects.add(actor)
         start_time = self._format_timestamp(source.get("creation_ts"))
         victims = self._extract_value(source, "victims_path") or []

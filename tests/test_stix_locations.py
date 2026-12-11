@@ -234,6 +234,15 @@ def test_breach_alert_without_actor_has_no_targets():
     assert _targets(_map(_breach_alert(country="Russia"))) == []
 
 
+def test_breach_alert_with_unmappable_actor_has_no_targets():
+    # A one-character name maps to no ThreatActor: the report is still mapped
+    source = _breach_alert(country="Russia")
+    source["actor_or_group"] = "X"
+    objects = _map(source)
+    assert [o for o in objects if o["type"] == "report"]
+    assert _targets(objects) == []
+
+
 def test_other_reports_have_no_targets():
     source = _breach_alert(country="Russia", industries=[{"industry": "Mining industry"}])
     source.update(id="report--00000000-1111-5f41-9ee4-45b3ff027017", type="fintel",
