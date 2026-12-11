@@ -422,3 +422,109 @@ def test_skip_expired_indicators_from_model():
     api_response = _indicators_with_expiry("2025-06-01T00:00:00Z", "2099-01-01T00:00:00Z")
     bundle = IndicatorsStream.from_dict(api_response).to_stix(STIXMapperSettings(skip_expired_indicators=True))
     assert {o["value"] for o in bundle.objects if o["type"] == "ipv4-addr"} == {"10.0.0.2"}
+
+
+@pytest.mark.parametrize("report_type, has_content", [
+    pytest.param("breach_alert", False, id="breach-alert"),
+    pytest.param("fintel", True, id="fintel"),
+    pytest.param("info_report", True, id="info-report"),
+])
+def test_truncated_report_falls_back_to_body_text(report_type, has_content):
+    # With `max_body_chars` a long report comes without `body` but with `body_text`
+    source = {
+        "id": "report--00000000-4444-5f41-9ee4-45b3ff027017",
+        "type": report_type,
+        "title": "Title",
+        "creation_ts": "2026-01-06T11:00:00Z",
+        "is_truncated": True,
+        "body_text": "First <line>\n\nSecond line",
+    }
+    report = next(o for o in ReportMapper(STIXMapperSettings(report_full_content=False)).map(source).objects
+                  if o["type"] == "report")
+    assert report["description"] == "First <line>\n\nSecond line"
+    if has_content:
+        assert report["content"] == "<p>First &lt;line&gt;</p>\n<p>Second line</p>"
+    else:
+        assert not report.get("content")
+
+
+def test_report_body_is_preferred_over_body_text():
+    source = {
+        "id": "report--00000000-4444-5f41-9ee4-45b3ff027017",
+        "type": "breach_alert",
+        "title": "Title",
+        "creation_ts": "2026-01-06T11:00:00Z",
+        "body": "<p>Body</p>",
+        "body_text": "Body text",
+    }
+    report = next(o for o in ReportMapper(STIXMapperSettings(report_full_content=False)).map(source).objects
+                  if o["type"] == "report")
+    assert report["description"] == "Body"
+
+
+def _same_pattern(*revoked):
+    """The ipv4 fixture's indicator once per revocation status, all with one pattern."""
+    api_response = _indicators_with_expiry(*["2099-01-01T00:00:00Z"] * len(revoked))
+    for n, (item, is_revoked) in enumerate(zip(api_response["indicators"], revoked)):
+        item["id"] = f"malware-indicator--0000000{n}"
+        item["data"]["ipv4"]["ip_address"] = "10.0.0.1"
+        item["pattern"] = "[ipv4-addr:value = '10.0.0.1']"
+        item["revocation"] = {"revoked": is_revoked}
+    return api_response
+
+
+@pytest.mark.parametrize("revoked, expected", [
+    pytest.param((False, True), None, id="active-first"),
+    pytest.param((True, False), None, id="revoked-first"),
+    pytest.param((True, False, True), None, id="active-between"),
+    pytest.param((True, True), True, id="all-revoked"),
+])
+def test_same_pattern_with_conflicting_revocation_is_active(revoked, expected):
+    result = IndicatorsMapper(STIXMapperSettings(ioc_opencti_score=70)).map(_same_pattern(*revoked))
+    indicators = [o for o in json.loads(result.serialize())["objects"] if o["type"] == "indicator"]
+    assert len(indicators) == 1
+    assert indicators[0].get("revoked") == expected
+    assert indicators[0]["x_opencti_score"] == (0 if expected else 70)
+
+
+def test_expired_active_record_does_not_hide_a_revoked_one():
+    # With skipping on, an expired active record is dropped first, so it doesn't count
+    api_response = _same_pattern(False, True)
+    api_response["indicators"][0]["expiration_ts"] = "2025-06-01T00:00:00Z"
+    result = IndicatorsMapper(STIXMapperSettings(skip_expired_indicators=True)).map(api_response)
+    assert [o.get("revoked") for o in result.objects if o["type"] == "indicator"] == [True]
+
+
+@pytest.mark.parametrize("expired", [
+    pytest.param("2025-06-01T00:00:00", id="no-offset"),
+    pytest.param("2025-06-01T00:00:00+01:00", id="offset"),
+    pytest.param("2025-06-01T00:00:00.123Z", id="millis"),
+])
+@pytest.mark.parametrize("from_model", [False, True], ids=["dict", "model"])
+def test_skip_expired_indicators_reads_any_timestamp_format(expired, from_model):
+    # The page is mapped: the expired record is skipped, the other one kept
+    from verity471.models.indicators_stream import IndicatorsStream
+    api_response = _indicators_with_expiry(expired, "2099-01-01T00:00:00+02:00")
+    settings = STIXMapperSettings(skip_expired_indicators=True)
+    bundle = (IndicatorsStream.from_dict(api_response).to_stix(settings) if from_model
+              else IndicatorsMapper(settings).map(api_response))
+    objects = json.loads(bundle.serialize())["objects"]
+    assert [o["value"] for o in objects if o["type"] == "ipv4-addr"] == ["10.0.0.2"]
+    assert [o["valid_until"] for o in objects if o["type"] == "indicator"] == ["2098-12-31T22:00:00Z"]
+
+
+def test_unreadable_expiration_keeps_the_indicator():
+    api_response = _indicators_with_expiry("not a date", "2099-01-01T00:00:00Z")
+    result = IndicatorsMapper(STIXMapperSettings(skip_expired_indicators=True)).map(api_response)
+    # Kept by the filter; stix2 then can't use it as `valid_until`, so only that record is dropped
+    assert [o["value"] for o in result.objects if o["type"] == "ipv4-addr"] == ["10.0.0.2"]
+
+
+def test_stix_mapper_settings_positional_arguments_keep_their_meaning():
+    # As in 1.3.1: client, api_client, report_full_content, ioc_opencti_score,
+    # alerts_create_incident, credentials_include_plain_password, lookup_cache
+    cache = {}
+    settings = STIXMapperSettings(None, None, False, 70, False, False, cache)
+    assert settings.lookup_cache is cache
+    assert settings.map_locations_and_sectors is True
+    assert settings.skip_expired_indicators is False

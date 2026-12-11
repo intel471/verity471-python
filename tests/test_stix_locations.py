@@ -251,3 +251,44 @@ def test_other_reports_have_no_targets():
     assert [o["name"] for o in objects if o["type"] == "identity" and o.get("identity_class") == "organization"
             and o["name"] == "Acme Corp."]
     assert _targets(objects) == []
+
+
+def test_geopol_report_victims_are_mapped():
+    source = _breach_alert(country="Poland", industries=[{"industry": "Banking and securities industry"}])
+    source.update(id="report--00000000-2222-5f41-9ee4-45b3ff027017", type="geopol_report")
+    objects = _map(source)
+    assert _relationships(objects) == [
+        ("Acme Corp.", "located-at", "Poland"),
+        ("Acme Corp.", "part-of", "Banking institutions"),
+        ("Banking institutions", "part-of", "Finance"),
+    ]
+
+
+@pytest.mark.parametrize("country, iso, expected", [
+    pytest.param(None, "PL", "Poland", id="iso-only"),
+    pytest.param(None, "pol", "Poland", id="alpha-3-lowercase"),
+    pytest.param("Polska", "PL", "Poland", id="unknown-name"),
+    pytest.param("Germany", "PL", "Germany", id="name-wins"),
+    pytest.param("Polska", "ZZ", "Polska", id="unknown-both"),
+])
+def test_report_location_country_from_iso(country, iso, expected):
+    source = {
+        "id": "report--00000000-3333-5f41-9ee4-45b3ff027017",
+        "type": "fintel",
+        "title": "Fintel",
+        "creation_ts": "2026-01-06T11:00:00Z",
+        "locations": [{"country": country, "iso": iso, "region": "Europe"}],
+    }
+    objects = _map(source)
+    assert sorted(o["name"] for o in objects if o["type"] == "location") == sorted([expected, "Europe"])
+
+
+def test_report_location_without_country_or_known_iso_has_only_region():
+    source = {
+        "id": "report--00000000-3333-5f41-9ee4-45b3ff027017",
+        "type": "fintel",
+        "title": "Fintel",
+        "creation_ts": "2026-01-06T11:00:00Z",
+        "locations": [{"iso": "ZZ", "region": "Europe"}],
+    }
+    assert [o["name"] for o in _map(source) if o["type"] == "location"] == ["Europe"]

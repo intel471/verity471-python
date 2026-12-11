@@ -22,6 +22,12 @@ class STIXMapperSettings(NamedTuple):
     # ``credential`` field. Set False to emit the account without it; the
     # password strength is still noted in the description.
     credentials_include_plain_password: bool = True
+    # Cache for parent objects fetched while mapping (e.g. a product's marketplace,
+    # a resource's bot product), keyed internally by mapper. Leave as None: mappers
+    # that fetch create one per run, and AlertsMapper shares one across all targets
+    # of a page so each parent is fetched only once.
+    lookup_cache: Optional[dict] = None
+    # New fields go last, so that positional arguments keep their meaning.
     # Map report victims' countries, regions and sectors, and report locations,
     # to Location and sector Identity objects (named as in OpenCTI's reference
     # datasets, countries with ISO codes), with victim `located-at` country and
@@ -32,11 +38,6 @@ class STIXMapperSettings(NamedTuple):
     # incremental runs: updates and revocations of indicators a consumer already
     # holds can arrive after their expiry and must get through.
     skip_expired_indicators: bool = False
-    # Cache for parent objects fetched while mapping (e.g. a product's marketplace,
-    # a resource's bot product), keyed internally by mapper. Leave as None: mappers
-    # that fetch create one per run, and AlertsMapper shares one across all targets
-    # of a page so each parent is fetched only once.
-    lookup_cache: Optional[dict] = None
 
 
 class StixObjects:

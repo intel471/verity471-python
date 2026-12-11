@@ -1,4 +1,5 @@
 import datetime
+import html
 import logging
 import re
 from enum import Enum
@@ -108,7 +109,7 @@ class ReportMapper(BaseMapper):
             portal_url_fragment="geopol/geopolReportView",
             description_path_or_extractor=lambda src: (re.search(r'<p>(.*?)</p>', src.get("body") or "", flags=re.S) or [None, ""])[1],
             entities_path_or_extractor="entities",
-            victims_path="",
+            victims_path="victims",
             links_path="",
             contents_paths=["body"]
         )
@@ -347,7 +348,8 @@ class ReportMapper(BaseMapper):
                     stix_objects.extend(sector_objects)
                     stix_objects.add(self.relate(organization_id, sector_objects[0].id, "part-of"))
         for location_src in source.get("locations") or []:
-            self._add_location(stix_objects, location_src.get("country"), location_src.get("region"))
+            self._add_location(stix_objects, location_src.get("country"), location_src.get("region"),
+                               location_src.get("iso"))
         return stix_objects
 
     def _get_breach_alert_targets(self, source: dict, entities: StixObjects, confidence: int) -> StixObjects:
@@ -389,9 +391,9 @@ class ReportMapper(BaseMapper):
         return stix_objects
 
     @staticmethod
-    def _add_location(stix_objects: StixObjects, country_name: str, region_name: str):
+    def _add_location(stix_objects: StixObjects, country_name: str, region_name: str, iso: str = None):
         """Add the country and its region (linked `located-at`); return the country, if any."""
-        country = map_country(country_name)
+        country = map_country(country_name, iso)
         region = map_region(region_name)
         stix_objects.extend([i for i in (country, region) if i])
         if country and region:
@@ -449,6 +451,8 @@ class ReportMapper(BaseMapper):
         value = self._extract_value(source, "description_path_or_extractor")
         if value and isinstance(value, str):
             return re.sub(REMOVE_HTML_REGEX, "", value)
+        # With `max_body_chars` a long report comes without `body`, cut to `body_text`
+        return source.get("body_text") or None
 
     @staticmethod
     def _get_malware_families_names(entities: StixObjects) -> List[str]:
@@ -465,6 +469,9 @@ class ReportMapper(BaseMapper):
                         r'[A-Z](?:[a-z]+|[A-Z]*(?=[A-Z]|$))|[a-z]+', path.split(".")[-1])])
                     content_bits.append(f"<h1>{heading}</h1>")
                 content_bits.append(value)
+        if not content_bits and contents_paths and (body_text := source.get("body_text")):
+            # Plain text (see _get_description): escaped, one paragraph per line
+            content_bits = [f"<p>{html.escape(line)}</p>" for line in body_text.splitlines() if line.strip()]
         return "\n".join(content_bits)
 
     def _map_source_reliability(self, admiralty_code: Union[str, None]):

@@ -188,20 +188,24 @@ _COUNTRIES_BY_KEY.update({_key(k): v for k, v in VERITY_COUNTRY_NAMES.items()})
 _VERITY_COUNTRY_ALIASES = {}
 for _verity_name, _name in VERITY_COUNTRY_NAMES.items():
     _VERITY_COUNTRY_ALIASES.setdefault(_name, []).append(_verity_name)
+_COUNTRIES_BY_CODE = {code: name for name, codes in COUNTRIES.items() for code in codes}
 _REGIONS_BY_KEY = {_key(k): v for k, v in VERITY_REGION_NAMES.items()}
 _INDUSTRIES_BY_KEY = {_key(k): v for k, v in VERITY_INDUSTRY_SECTORS.items()}
 _SECTORS_BY_KEY = {_key(k): (k, v) for k, v in VERITY_SECTORS.items()}
 
 
-def map_country(name: Optional[str]) -> Optional[Location]:
+def map_country(name: Optional[str], iso: Optional[str] = None) -> Optional[Location]:
     """Map a Verity471 country name to a Country ``Location``, or ``None`` if empty.
 
-    A name with no known ISO code is still mapped, under its own name.
+    ``iso``, an ISO 3166-1 alpha-2 or alpha-3 code, is used when the name is missing
+    or not known. A name with no known ISO code is still mapped, under its own name.
     """
-    if not name or not name.strip():
-        return None
-    canonical = _COUNTRIES_BY_KEY.get(_key(name))
+    canonical = _COUNTRIES_BY_KEY.get(_key(name)) if name and name.strip() else None
+    if not canonical and iso:
+        canonical = _COUNTRIES_BY_CODE.get(iso.strip().upper())
     if not canonical:
+        if not name or not name.strip():
+            return None
         log.debug("No ISO code known for country %r", name)
         canonical = name.strip()
     properties = {"x_opencti_location_type": "Country"}

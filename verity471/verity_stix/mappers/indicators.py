@@ -1,9 +1,9 @@
 import datetime
 import logging
 import pycti
+from pydantic import TypeAdapter, ValidationError
 from stix2.exceptions import InvalidValueError
 from stix2 import Indicator, Bundle, Relationship, KillChainPhase
-from stix2.utils import parse_into_datetime
 
 
 from .. import author_identity, StixObjects
@@ -14,6 +14,23 @@ from ..sdo import map_malware, map_infrastructure
 
 
 log = logging.getLogger(__name__)
+_DATETIME = TypeAdapter(datetime.datetime)
+
+
+def _parse_datetime(value, item: dict):
+    """
+    An API timestamp (a datetime, or an ISO 8601 string as in a raw API dict) as an
+    aware datetime; one without a UTC offset is taken as UTC. ``None`` if empty or
+    unreadable. Uses the parser of the SDK models, so raw dicts and models agree.
+    """
+    if not value:
+        return None
+    try:
+        parsed = _DATETIME.validate_python(value)
+    except ValidationError:
+        log.warning("Can't read timestamp %r of indicator %s", value, item.get("id"))
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=datetime.timezone.utc)
 
 
 @StixMapper.register(
@@ -83,10 +100,17 @@ class IndicatorsMapper(BaseMapper):
             else [source]
         )
         now = datetime.datetime.now(datetime.timezone.utc)
-        skipped = 0
+        if self.settings.skip_expired_indicators:
+            kept = [i for i in items if not self._is_expired(i, now)]
+            if skipped := len(items) - len(kept):
+                log.info("Skipped %d of %d indicators as expired", skipped, len(items))
+            items = kept
+        # Records with the same pattern map to one STIX Indicator. If any of them is
+        # active, revoked ones are left out, so the result doesn't depend on their order.
+        active_patterns = {i.get("pattern") for i in items if not self._is_revoked(i)}
         for item in items:
-            if self.settings.skip_expired_indicators and self._is_expired(item, now):
-                skipped += 1
+            if self._is_revoked(item) and item.get("pattern") in active_patterns:
+                log.debug("Skipping revoked indicator %s: an active one has the same pattern", item.get("id"))
                 continue
             mapping_config = self.mapping_configs.get(item["type"])
             if not mapping_config:
@@ -121,8 +145,10 @@ class IndicatorsMapper(BaseMapper):
                 "pattern": pattern,
                 "pattern_version": item["pattern_version"],
                 "indicator_types": ["malicious-activity"],
-                "valid_from": item["activity"]["first_seen_ts"],
-                "valid_until": item.get("expiration_ts"),
+                # An unreadable value is passed on as is, for stix2 to reject the indicator
+                "valid_from": (_parse_datetime(item["activity"]["first_seen_ts"], item)
+                               or item["activity"]["first_seen_ts"]),
+                "valid_until": _parse_datetime(item.get("expiration_ts"), item) or item.get("expiration_ts"),
                 "created_by_ref": author_identity,
                 "object_marking_refs": [MARKING],
                 "name": mapping_config.name_extractor(item),
@@ -135,7 +161,7 @@ class IndicatorsMapper(BaseMapper):
             # OpenCTI ignores `revoked` itself: it derives it from `valid_until` on create and
             # keeps it on upsert unless the score changes. Without `valid_until` it expires the
             # indicator a second after `valid_from`, and score 0 makes the upsert apply that.
-            if (item.get("revocation") or {}).get("revoked"):
+            if self._is_revoked(item):
                 indicator_kwargs["revoked"] = True
                 indicator_kwargs.pop("valid_until")
                 custom_properties["x_opencti_score"] = 0
@@ -192,13 +218,19 @@ class IndicatorsMapper(BaseMapper):
                     container.add(observable)
                     container.add(r2)
 
-        if skipped:
-            log.info("Skipped %d of %d indicators as expired", skipped, len(items))
         if container:
             bundle = Bundle(*container.get(), allow_custom=True)
             return bundle
 
     @staticmethod
+    def _is_revoked(item: dict) -> bool:
+        return bool((item.get("revocation") or {}).get("revoked"))
+
+    @staticmethod
     def _is_expired(item: dict, now: datetime.datetime) -> bool:
-        expiration_ts = item.get("expiration_ts")
-        return bool(expiration_ts) and parse_into_datetime(expiration_ts) <= now
+        """
+        Whether `expiration_ts` is now or earlier. A value that can't be read counts
+        as not expired, so the indicator is kept.
+        """
+        value = _parse_datetime(item.get("expiration_ts"), item)
+        return bool(value) and value <= now
