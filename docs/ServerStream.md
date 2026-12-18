@@ -7,7 +7,7 @@ Chat server entity
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **str** | Chat server id | 
-**links** | [**SourcesLinks**](SourcesLinks.md) |  | [optional] 
+**links** | [**SourcesLinks**](SourcesLinks.md) | Chat server links | [optional] 
 **name** | **str** | Chat server name | 
 **type** | **str** | Chat server type | 
 

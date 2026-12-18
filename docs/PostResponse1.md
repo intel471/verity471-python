@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **attachments** | [**List[AttachmentData]**](AttachmentData.md) | Attachments and images in the post | [optional] 
-**author** | [**AuthorActor1**](AuthorActor1.md) |  | [optional] 
+**author** | [**AuthorActor1**](AuthorActor1.md) | Post created by | [optional] 
 **creation_ts** | **str** | First scraping date in ISO 8601 format | 
 **entities** | [**List[EntityItem]**](EntityItem.md) | Entities extracted from the post | [optional] 
 **first_post** | **bool** | True when this post started the thread (the OP) | [optional] 
@@ -17,7 +17,7 @@ Name | Type | Description | Notes
 **source_id** | **int** | Post origin (source) id | 
 **thread_source_id** | **str** | Origin (source) id of the thread the post belongs to | [optional] 
 **translated_message** | **str** | Contains translated message if available | [optional] 
-**translation_status** | [**TranslationStatus**](TranslationStatus.md) |  | [optional] 
+**translation_status** | [**TranslationStatus**](TranslationStatus.md) | Post translation status | [optional] 
 
 ## Example
 

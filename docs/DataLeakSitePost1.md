@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **inactive_since** | **str** | The date post became inactive or was reactivated again in ISO 8601 format | [optional] 
 **is_inactive** | **bool** | True if post is inactive | [optional] 
 **last_updated_ts** | **str** | Timestamp of last update | 
-**links** | [**SourcesLinks**](SourcesLinks.md) |  | 
+**links** | [**SourcesLinks**](SourcesLinks.md) | Links to post in Verity portal and external source | 
 **message** | **str** | Message of post. Absent on file-listing entries, which only surface the fileListing URL. | [optional] 
 **title** | **str** | Title of post | 
 

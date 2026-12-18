@@ -1,6 +1,5 @@
 # InfoStealerResponseSet
 
-Array of malware family objects.
 
 ## Properties
 

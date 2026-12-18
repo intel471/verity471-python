@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **subject** | **str** | Message subject | [optional] 
 **translated_message** | **str** | Contains translated message if available | [optional] 
 **translated_subject** | **str** | Contains translated message subject if available | [optional] 
-**translation_status** | [**TranslationStatus**](TranslationStatus.md) |  | [optional] 
+**translation_status** | [**TranslationStatus**](TranslationStatus.md) | Private message translation status | [optional] 
 
 ## Example
 

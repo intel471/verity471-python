@@ -9,20 +9,20 @@ data items, allowing easier integration with threat intelligence platforms.
 
 API bindings are generated via [OpenAPI Generator](https://openapi-generator.tech), with manual extensions for validation and STIX support.
 
-- API version: 1.1.16
-  - creds: 1.0.5
+- API version: 1.1.17
+  - creds: 1.0.6
   - indicators: 1.0.1
   - malware: 1.0.3
-  - reports: 1.0.8
-  - sources: 1.0.10
+  - reports: 1.0.9
+  - sources: 1.0.11
   - actors: 1.0.3
-  - watchers: 1.0.3
-  - observables: 1.0.3
-  - entities: 1.0.4
+  - watchers: 1.0.4
+  - observables: 1.0.4
+  - entities: 1.0.5
   - girs: 1.0.1
-  - marketplaces: 1.0.0
+  - marketplaces: 1.0.1
 
-- Package version: 1.3.2
+- Package version: 1.3.3
 - Generator version: 7.27.0
 - Build package: org.openapitools.codegen.languages.PythonClientCodegen
 
@@ -687,6 +687,7 @@ Class | Method | HTTP request | Description
  - [ThreatData](docs/ThreatData.md)
  - [ThreatInfo](docs/ThreatInfo.md)
  - [ThreatRating](docs/ThreatRating.md)
+ - [TooManyRequestsBody](docs/TooManyRequestsBody.md)
  - [TranslationStatus](docs/TranslationStatus.md)
  - [Trigger](docs/Trigger.md)
  - [Unauthorized](docs/Unauthorized.md)

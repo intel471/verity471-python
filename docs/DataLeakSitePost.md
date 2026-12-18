@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**activity** | [**Activity**](Activity.md) |  | 
+**activity** | [**Activity**](Activity.md) | Activity information related to the entity | 
 **attachment_data** | [**Dict[str, AttachmentData]**](AttachmentData.md) |  | 
 **created_at** | **str** |  | [optional] 
 **id** | **str** |  | 

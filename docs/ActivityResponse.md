@@ -1,6 +1,5 @@
 # ActivityResponse
 
-Period credential was active.
 
 ## Properties
 

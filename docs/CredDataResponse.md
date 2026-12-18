@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 **credential_set_type** | **List[str]** | Type(s) of the credential set(s) this credential belongs to. | [optional] 
 **credential_sets** | [**List[CredCredentialSetResponse]**](CredCredentialSetResponse.md) | Credential sets associated with the credential. | [optional] 
 **detection_domain** | **str** | Detection domain of the credential. | [optional] 
-**info_stealer** | [**InfoStealerResponseSet**](InfoStealerResponseSet.md) |  | 
+**info_stealer** | [**InfoStealerResponseSet**](InfoStealerResponseSet.md) | Array of malware family objects. | 
 **password** | [**CredPasswordResponse**](CredPasswordResponse.md) |  | [optional] 
 
 ## Example

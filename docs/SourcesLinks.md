@@ -1,6 +1,5 @@
 # SourcesLinks
 
-URL to get forum details
 
 ## Properties
 

@@ -20,18 +20,18 @@ Name | Type | Description | Notes
 **id** | **str** | Unique identifier of the report | 
 **interest_level** | [**List[InterestLevel]**](InterestLevel.md) | List of levels of interest related to the vulnerability | [optional] 
 **last_updated_ts** | **str** | Timestamp of last report update | 
-**links** | [**SourceLinks**](SourceLinks.md) |  | 
+**links** | [**SourceLinks**](SourceLinks.md) | Reference links to get detail information about this report | 
 **name** | **str** | Name of the vulnerability | 
 **patch_links** | [**List[LinksSource]**](LinksSource.md) | List of titled URLs to Patches related to the vulnerability | [optional] 
-**patch_status** | [**PatchStatus**](PatchStatus.md) |  | [optional] 
+**patch_status** | [**PatchStatus**](PatchStatus.md) | Indicates availability of patches for the vulnerability | [optional] 
 **poc** | [**Poc**](Poc.md) |  | [optional] 
 **poc_links** | [**List[LinksSource]**](LinksSource.md) | List of titled URLs to Proofs of Concept related to the vulnerability | [optional] 
 **product_name** | **str** | Name of the product of the affected software | 
 **released_ts** | **str** | Timestamp when the report was published last time | 
-**risk_level** | [**RiskLevel**](RiskLevel.md) |  | 
+**risk_level** | [**RiskLevel**](RiskLevel.md) | Intel471 risk level of the described vulnerability | 
 **sort_priority** | **int** | Priority used for sorting vulnerability reports | [optional] 
 **sources** | [**List[SourcesResponse]**](SourcesResponse.md) | List of sources referenced in the report | [optional] 
-**status** | [**VulnerabilityStatus**](VulnerabilityStatus.md) |  | 
+**status** | [**VulnerabilityStatus**](VulnerabilityStatus.md) | Current status information of the vulnerability | 
 **type** | **str** | Type of the report | 
 **underground_activity_summary_html** | **str** | HTML formatted summary of underground activity related to the vulnerability | [optional] 
 **vendor_name** | **str** | Name of the vendor of the affected software | 

@@ -1,6 +1,5 @@
 # Confidence
 
-Confidence level and description
 
 ## Properties
 
