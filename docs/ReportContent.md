@@ -6,13 +6,13 @@ Minimal schema for report response with keys, types, and descriptions
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**assessment** | [**Assessment**](Assessment.md) |  | [optional] 
+**assessment** | [**Assessment**](Assessment.md) | Report assessment details | [optional] 
 **classification** | [**Classification**](Classification.md) |  | 
 **creation_ts** | **str** | Timestamp when the report was published first time | 
 **id** | **str** | Unique identifier of the related report | 
 **information_ts** | **str** | Timestamp of the information contained in the report | [optional] 
 **last_updated_ts** | **str** | Timestamp of last report update | 
-**links** | [**SourceLinks**](SourceLinks.md) |  | 
+**links** | [**SourceLinks**](SourceLinks.md) | Reference links to get detail information about this report | 
 **released_ts** | **str** | Timestamp when the report was published last time | 
 **sources** | [**List[SourcesResponse]**](SourcesResponse.md) | List of sources referenced in the report | [optional] 
 **sub_type** | **str** | Fintel or Geopol report subtype, e.g. ACTOR_PROFILE | [optional] 

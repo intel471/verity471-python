@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **accessed_domain** | **str** | Accessed domain. | [optional] 
 **accessed_url** | **str** | Accessed URL. | [optional] 
 **credential** | [**CredentialOccurrenceCredResponse**](CredentialOccurrenceCredResponse.md) |  | [optional] 
-**credential_set** | [**CredCredentialSetResponse**](CredCredentialSetResponse.md) |  | [optional] 
+**credential_set** | [**CredCredentialSetResponse**](CredCredentialSetResponse.md) | Sub-document containing credential set information. | [optional] 
 **credential_type** | **str** | Type of the credential set this credential belongs to. | [optional] 
 **file_path** | **str** | Credential occurrence file path. | [optional] 
 **info_stealer** | [**InfoStealerResponseOption**](InfoStealerResponseOption.md) |  | 

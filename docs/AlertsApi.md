@@ -13,6 +13,8 @@ Method | HTTP request | Description
 
 Get alerts for the current user in a stream way
 
+Page through the stream with `cursor_next`. Once a page comes back empty, wait at least 10 seconds before sending the same request again. Repeating a request sooner is answered with 429 and a `Retry-After` header (seconds); clients must wait that long before retrying.
+
 ### Example
 
 * Basic Authentication (basicAuth):
@@ -101,6 +103,7 @@ Name | Type | Description  | Notes
 **403** |  |  -  |
 **404** |  |  -  |
 **409** |  |  -  |
+**429** |  |  * Retry-After - Seconds to wait before sending this request again <br>  |
 **500** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

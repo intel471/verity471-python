@@ -1,6 +1,5 @@
 # ClassificationResponse
 
-Classification of credentials.
 
 ## Properties
 

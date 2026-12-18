@@ -5,10 +5,10 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**activity** | [**Activity**](Activity.md) |  | 
+**activity** | [**Activity**](Activity.md) | Activity information related to the entity | 
 **description** | **str** | Description of forum | [optional] 
 **id** | **str** | Forum unique id | 
-**links** | [**SourcesLinks**](SourcesLinks.md) |  | [optional] 
+**links** | [**SourcesLinks**](SourcesLinks.md) | URL to get forum details | [optional] 
 **title** | **str** | Forum title | 
 
 ## Example

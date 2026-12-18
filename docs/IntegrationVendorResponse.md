@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 **marketplace_id** | **str** | External id of the marketplace the vendor sells on | [optional] 
 **marketplace_name** | **str** | Name of the marketplace the vendor sells on, falls back to the marketplace alias | [optional] 
 **name** | **str** | Vendor name, falls back to the document title | 
-**rating** | [**RatingOverall**](RatingOverall.md) |  | [optional] 
+**rating** | [**RatingOverall**](RatingOverall.md) | Vendor rating reported by the marketplace: &#x60;value&#x60; out of &#x60;max&#x60; | [optional] 
 **valid_rate_10_days** | **float** | Percentage (0–100) of valid goods over the last 10 days | [optional] 
 **valid_rate_30_days** | **float** | Percentage (0–100) of valid goods over the last 30 days | [optional] 
 **valid_rate_overall** | **float** | Percentage (0–100) of valid goods across all time | [optional] 

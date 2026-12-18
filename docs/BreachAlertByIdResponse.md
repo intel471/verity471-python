@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **body** | **str** | Main content body of the report. This field may be omitted in streaming responses when content exceeds the configured maximum size; fetch full report by ID if needed. | [optional] 
 **body_text** | **str** | Plain text of the report without HTML or images, cut to max_body_chars. Returned only when max_body_chars is set. | [optional] 
 **classification** | [**Classification**](Classification.md) |  | 
-**confidence** | [**Confidence**](Confidence.md) |  | 
+**confidence** | [**Confidence**](Confidence.md) | Confidence level | 
 **creation_ts** | **str** | Timestamp when the report was published first time | 
 **entities** | [**List[Entities]**](Entities.md) | List of entities mentioned in the report | [optional] 
 **id** | **str** | Unique identifier of the report | 
@@ -17,7 +17,7 @@ Name | Type | Description | Notes
 **is_sensitive_source** | **bool** | Indicates if the report contains sensitive source derived information | [optional] 
 **is_truncated** | **bool** | True when the body field was omitted due to exceeding size limit; fetch full report by ID if needed | [optional] 
 **last_updated_ts** | **str** | Report last update datetime | 
-**links** | [**SourceLinks**](SourceLinks.md) |  | 
+**links** | [**SourceLinks**](SourceLinks.md) | Reference links to get detail information about this report | 
 **related_reports** | [**List[ReportContent]**](ReportContent.md) | List of related reports connected to this report | [optional] 
 **released_ts** | **str** | Timestamp when the report was published last time | 
 **sources** | [**List[SourcesResponse]**](SourcesResponse.md) | List of sources referenced in the report | [optional] 

@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **historical_usernames** | **List[str]** | Author previous usernames | [optional] 
 **id** | **str** | Unique id of actor | 
+**phone** | **str** | Phone number in E.164 format, when known | [optional] 
 **user_name** | **str** | Username | 
 
 ## Example

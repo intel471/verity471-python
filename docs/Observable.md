@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **geo_ip** | [**GeoIpObservables**](GeoIpObservables.md) |  | [optional] 
 **id** | **str** | Unique identifier of the observable | 
 **report** | [**Report**](Report.md) |  | 
-**type** | [**ObservableType**](ObservableType.md) |  | 
+**type** | [**ObservableType**](ObservableType.md) | Type of the observable (e.g., IPAddress, MaliciousURL) | 
 **value** | **str** | Value of the observable | 
 
 ## Example

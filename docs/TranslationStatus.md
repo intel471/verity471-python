@@ -1,6 +1,5 @@
 # TranslationStatus
 
-Post translation status
 
 ## Enum
 

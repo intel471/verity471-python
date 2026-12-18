@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**activity** | [**ActivityResponse**](ActivityResponse.md) |  | 
-**classification** | [**ClassificationResponse**](ClassificationResponse.md) |  | [optional] 
+**activity** | [**ActivityResponse**](ActivityResponse.md) | Period credential occurrence was active. | 
+**classification** | [**ClassificationResponse**](ClassificationResponse.md) | Classification of credential occurrence. | [optional] 
 **data** | [**CredentialOccurrenceDataResponse**](CredentialOccurrenceDataResponse.md) |  | 
 **id** | **str** | Unique credential occurrence identifier. | 
 **last_updated_ts** | **str** | Credential occurrence last modification date. | 

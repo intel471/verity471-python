@@ -1,13 +1,12 @@
 # Assessment
 
-Report assessment details
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **admiralty_code** | [**AdmiraltyCode**](AdmiraltyCode.md) |  | [optional] 
-**confidence** | [**Confidence**](Confidence.md) |  | [optional] 
+**confidence** | [**Confidence**](Confidence.md) | Confidence level and description | [optional] 
 
 ## Example
 

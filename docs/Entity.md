@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **actor** | [**ActorObject**](ActorObject.md) |  | [optional] 
 **id** | **str** | Unique identifier of the entity | 
 **report** | [**Report**](Report.md) |  | [optional] 
-**type** | [**EntityType**](EntityType.md) |  | 
+**type** | [**EntityType**](EntityType.md) | The type of the entity | 
 **value** | **str** | The value of the entity | 
 
 ## Example

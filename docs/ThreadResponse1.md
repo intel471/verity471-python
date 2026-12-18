@@ -5,13 +5,13 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**activity** | [**Activity**](Activity.md) |  | 
+**activity** | [**Activity**](Activity.md) | Activity information related to the entity | 
 **id** | **str** | Thread unique id | 
-**links** | [**SourcesLinks**](SourcesLinks.md) |  | [optional] 
+**links** | [**SourcesLinks**](SourcesLinks.md) | URL to get posts within a thread | [optional] 
 **post_count** | **int** | Number of posts within a thread | 
 **topic** | **str** | Topic name | [optional] 
 **topic_original** | **str** | Original topic name | [optional] 
-**translation_status** | [**TranslationStatus**](TranslationStatus.md) |  | [optional] 
+**translation_status** | [**TranslationStatus**](TranslationStatus.md) | Thread title translation status | [optional] 
 
 ## Example
 

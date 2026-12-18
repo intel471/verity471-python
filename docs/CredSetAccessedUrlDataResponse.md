@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **accessed_domain** | **str** | Accessed domain. | [optional] 
 **accessed_url** | **str** | Accessed URL. | 
-**credential_set** | [**CredCredentialSetResponse**](CredCredentialSetResponse.md) |  | [optional] 
+**credential_set** | [**CredCredentialSetResponse**](CredCredentialSetResponse.md) | Sub-document containing credential set information. | [optional] 
 
 ## Example
 

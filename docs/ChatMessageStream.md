@@ -7,11 +7,11 @@ Message entity
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **attachments** | [**List[AttachmentData]**](AttachmentData.md) | Message attachments and images | [optional] 
-**author** | [**AuthorActor1**](AuthorActor1.md) |  | [optional] 
+**author** | [**AuthorActor1**](AuthorActor1.md) | Author actor | [optional] 
 **creation_ts** | **str** | Timestamp when the message was published first time | 
 **html** | **str** | Message text in html format | 
 **id** | **str** | Unique id of message | 
-**links** | [**SourcesLinks**](SourcesLinks.md) |  | [optional] 
+**links** | [**SourcesLinks**](SourcesLinks.md) | Links to access the message | [optional] 
 **reply_to_message_id** | **str** | Id of the message this message replies to; absent when the message is not a reply | [optional] 
 **text** | **str** | Message text | 
 

@@ -7,7 +7,7 @@ Minimal schema for inforep report response with keys, types, and descriptions
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **actor_subject_of_report** | [**List[ActorSubjectOfReport]**](ActorSubjectOfReport.md) | List of actors who are the subject of the report | [optional] 
-**assessment** | [**Assessment**](Assessment.md) |  | 
+**assessment** | [**Assessment**](Assessment.md) | Assessment details of the report | 
 **attachments** | [**List[ReportAttachment]**](ReportAttachment.md) | List of attachments related to the report | [optional] 
 **body** | **str** | Raw report text. This field may be omitted in streaming and UI responses when content exceeds the configured maximum size; fetch full report by ID if needed. | [optional] 
 **body_text** | **str** | Plain text of the report without HTML or images, cut to max_body_chars. Returned only when max_body_chars is set. | [optional] 
@@ -22,7 +22,7 @@ Name | Type | Description | Notes
 **is_sensitive_source** | **bool** | Indicates if the report contains sensitive source derived information | 
 **is_truncated** | **bool** | True when the body field was omitted due to exceeding size limit; fetch full report by ID if needed | [optional] 
 **last_updated_ts** | **str** | Timestamp of last report update | 
-**links** | [**SourceLinks**](SourceLinks.md) |  | 
+**links** | [**SourceLinks**](SourceLinks.md) | Reference links to get detail information about this report | 
 **locations** | [**List[ReportLocation]**](ReportLocation.md) | List of locations related to the report | [optional] 
 **motivation** | [**List[Motivation]**](Motivation.md) | List of motivations related to the report | [optional] 
 **related_reports** | [**List[ReportContent]**](ReportContent.md) | List of related reports connected to this report | [optional] 

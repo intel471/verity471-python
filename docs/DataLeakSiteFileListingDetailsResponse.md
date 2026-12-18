@@ -5,12 +5,12 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**activity** | [**Activity**](Activity.md) |  | 
+**activity** | [**Activity**](Activity.md) | Activity information related to the entity | 
 **chunk_number** | **int** |  | 
 **download** | [**DataLeakSiteFileListingDownload**](DataLeakSiteFileListingDownload.md) |  | 
 **file** | [**DataLeakSiteFileListingFileRef**](DataLeakSiteFileListingFileRef.md) |  | 
 **id** | **str** |  | 
-**links** | [**SourcesLinks**](SourcesLinks.md) |  | 
+**links** | [**SourcesLinks**](SourcesLinks.md) | Links to the source: Api, Portal, external  | 
 **post** | [**DataLeakSiteFileListingPostRef**](DataLeakSiteFileListingPostRef.md) |  | 
 **thread** | [**DataLeakSiteFileListingThreadRef**](DataLeakSiteFileListingThreadRef.md) |  | 
 **website** | [**DataLeakSiteFileListingWebsiteRef**](DataLeakSiteFileListingWebsiteRef.md) |  | [optional] 

@@ -6,11 +6,11 @@ Chat room entity
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**activity** | [**Activity**](Activity.md) |  | 
+**activity** | [**Activity**](Activity.md) | Chat room activity information | 
 **channel_id** | **str** | Chat room channel id | 
 **description** | **str** | Chat room description | [optional] 
 **id** | **str** | Chat room id | 
-**links** | [**SourcesLinks**](SourcesLinks.md) |  | [optional] 
+**links** | [**SourcesLinks**](SourcesLinks.md) | Chat room links | [optional] 
 **message_count** | **int** | Number of messages in the room | 
 **name** | **str** | Chat room name | 
 **usernames** | **List[str]** | Chat room usernames | [optional] 

@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**activity** | [**ActivityResponse**](ActivityResponse.md) |  | 
-**classification** | [**ClassificationResponse**](ClassificationResponse.md) |  | [optional] 
+**activity** | [**ActivityResponse**](ActivityResponse.md) | Period credential was active. | 
+**classification** | [**ClassificationResponse**](ClassificationResponse.md) | Classification of credentials. | [optional] 
 **data** | [**CredDataResponse**](CredDataResponse.md) |  | 
 **id** | **str** | Unique credential identifier. | 
 **last_updated_ts** | **str** | Credential last modification date. | 
